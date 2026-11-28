@@ -1,0 +1,115 @@
+"""Serialize generated slips for the CLI and Codex research workflow."""
+
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+
+from .models import BetSlip, Fixture, LineupStatus, Market, Outcome, SlipLeg
+
+
+def evidence_json(evidence: Any, lineup_confidence: Decimal) -> dict[str, Any]:
+    return {
+        "support_score": str(evidence.support_score_for(lineup_confidence)),
+        "integrity_risk": evidence.integrity_risk.value,
+        "components": {
+            "lineup_and_role_fit": str(evidence.lineup_and_role_fit),
+            "recent_performance": str(evidence.recent_performance),
+            "coach_tactics_and_opponent_fit": str(
+                evidence.coach_tactics_and_opponent_fit
+            ),
+            "injuries_rest_and_context": str(evidence.injuries_rest_and_context),
+            "verified_comments": str(evidence.verified_comments),
+        },
+        "sources": [
+            {
+                "name": source.name,
+                "url": source.url,
+                "dimension": source.dimension,
+                "published_at": source.published_at.isoformat(),
+                "retrieved_at": source.retrieved_at.isoformat(),
+                "trust_level": source.trust_level,
+                "summary": source.summary,
+            }
+            for source in evidence.sources
+        ],
+    }
+
+
+def report_slip(slip: BetSlip, slip_id: str, assessment_by_key: dict) -> dict[str, Any]:
+    legs = []
+    for leg in slip.legs:
+        key = (leg.fixture.id, leg.market.id, leg.outcome.id, leg.market.specifier)
+        assessment = assessment_by_key.get(key)
+        evidence = assessment.evidence if assessment else None
+        legs.append(
+            {
+                "event_id": leg.fixture.id,
+                "competition": leg.fixture.competition,
+                "home_team": leg.fixture.home_team,
+                "away_team": leg.fixture.away_team,
+                "kickoff_at": leg.fixture.starts_at.isoformat(),
+                "lineup_status": leg.fixture.lineup_status.value,
+                "lineup_confidence": str(leg.fixture.lineup_confidence),
+                "market_id": leg.market.id,
+                "market": leg.market.name,
+                "specifier": leg.market.specifier,
+                "outcome_id": leg.outcome.id,
+                "outcome": leg.outcome.name,
+                "reference_odds": str(leg.outcome.odds),
+                "odds_source_url": leg.outcome.odds_source_url,
+                "odds_retrieved_at": (
+                    leg.outcome.odds_retrieved_at.isoformat()
+                    if leg.outcome.odds_retrieved_at
+                    else None
+                ),
+                "evidence": (
+                    evidence_json(evidence, leg.fixture.lineup_confidence)
+                    if evidence
+                    else None
+                ),
+                "rationale": assessment.rationale if assessment else "",
+            }
+        )
+    return {
+        "slip_id": slip_id,
+        "combined_reference_odds": str(slip.combined_odds),
+        "legs": legs,
+    }
+
+
+def slip_from_report(slip_data: dict[str, Any]) -> BetSlip:
+    """Rebuild the immutable slip object needed for persistent deduplication."""
+    legs = []
+    for item in slip_data["legs"]:
+        fixture = Fixture(
+            id=item["event_id"],
+            competition=item["competition"],
+            home_team=item["home_team"],
+            away_team=item["away_team"],
+            starts_at=datetime.fromisoformat(item["kickoff_at"]),
+            markets=(),
+            lineup_status=LineupStatus(item["lineup_status"]),
+            lineup_confidence=Decimal(item["lineup_confidence"]),
+        )
+        market = Market(
+            id=item["market_id"],
+            name=item["market"],
+            specifier=item.get("specifier"),
+            outcomes=(),
+        )
+        outcome = Outcome(
+            id=item["outcome_id"],
+            name=item["outcome"],
+            odds=Decimal(item["reference_odds"]),
+            odds_source_url=item.get("odds_source_url"),
+            odds_retrieved_at=(
+                datetime.fromisoformat(item["odds_retrieved_at"])
+                if item.get("odds_retrieved_at")
+                else None
+            ),
+        )
+        legs.append(SlipLeg(fixture, market, outcome))
+    return BetSlip(
+        legs=tuple(legs),
+        combined_odds=Decimal(slip_data["combined_reference_odds"]),
+    )

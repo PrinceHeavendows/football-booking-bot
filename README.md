@@ -94,4 +94,3 @@ API-Football documents broad competition coverage, while also noting that lineup
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

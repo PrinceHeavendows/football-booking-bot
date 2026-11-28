@@ -1,0 +1,67 @@
+{
+  "region": "ng",
+  "scope": {
+    "sport": "football",
+    "competitions": "all_available_from_data_source",
+    "markets": [
+      "match_result_1x2",
+      "double_chance",
+      "draw_no_bet",
+      "goals_over_under",
+      "both_teams_to_score",
+      "team_total_goals",
+      "corners",
+      "cards",
+      "player_goals_shots_assists_when_supported"
+    ],
+    "comment_languages": ["en"]
+  },
+  "lookback": {
+    "player_competitive_appearances": 10,
+    "coach_competitive_matches_current_spell": 10,
+    "tactical_philosophy_matches": 20,
+    "public_comments_days": 30
+  },
+  "lineups": {
+    "accepted_statuses": ["confirmed", "predicted"],
+    "minimum_predicted_confidence": 0.6,
+    "prefer_confirmed": true,
+    "skip_if_unavailable": true,
+    "reduce_lineup_evidence_weight_by_confidence": true
+  },
+  "qualifying": {
+    "minimum_combined_decimal_odds": 50,
+    "maximum_combined_decimal_odds": null,
+    "maximum_reference_odds_age_minutes": 180,
+    "minimum_evidence_support_score": 70,
+    "score_is_win_probability": false,
+    "evidence_weights": {
+      "lineup_and_role_fit": 0.30,
+      "recent_performance": 0.25,
+      "coach_tactics_and_opponent_fit": 0.20,
+      "injuries_rest_and_match_context": 0.15,
+      "verified_comments": 0.10
+    }
+  },
+  "integrity_risk": {
+    "unverified_social_posts": "record_low_confidence_warning",
+    "credible_reporting": "hold_for_review",
+    "official_investigation_or_finding": "exclude_until_cleared"
+  },
+  "deduplication": {
+    "key": ["event_id", "market_id"],
+    "expires": "kickoff",
+    "require_user_confirmation_after_manual_booking": true
+  },
+  "slip_composition": {
+    "method": "rank_by_evidence_then_pack_disjoint_match_market_selections",
+    "emit_every_generated_bundle_meeting_minimum_odds": true,
+    "maximum_slips": null,
+    "maximum_combined_odds": null
+  },
+  "booking": {
+    "method": "manual_sportybet_entry",
+    "programmatic_sportybet_access": false,
+    "place_wager": false
+  }
+}

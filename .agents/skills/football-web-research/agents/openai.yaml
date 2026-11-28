@@ -1,0 +1,4 @@
+interface:
+  display_name: "Start Daily Slips"
+  short_description: "Research fixtures and generate today's slips"
+  default_prompt: "Use /start to research current football fixtures and generate qualifying manual-entry slips."

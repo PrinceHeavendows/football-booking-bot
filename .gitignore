@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+outputs/*
+!outputs/.gitkeep
+
+work/*
+!work/todays-feed.template.json
+!work/.gitkeep

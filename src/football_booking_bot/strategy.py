@@ -1,0 +1,92 @@
+"""Evidence-gated selection and disjoint slip composition."""
+
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Protocol, Sequence
+
+from .evidence import EvidenceProfile
+from .models import Fixture, LineupStatus, SelectionRef
+from .slips import InvalidSelection, build_slip
+
+
+@dataclass(frozen=True)
+class SelectionAssessment:
+    selection: SelectionRef
+    evidence: EvidenceProfile
+    rationale: str = ""
+
+
+class EvidenceAnalyzer(Protocol):
+    """Supply source-backed assessments from stats, lineups, and reporting."""
+
+    def assess(
+        self, fixtures: Sequence[Fixture]
+    ) -> Sequence[SelectionAssessment]: ...
+
+
+class EvidenceDrivenStrategy:
+    """Filter weak/risky picks, then form non-overlapping 50+ slips.
+
+    The analyzer is responsible for producing source-backed evidence scores and
+    considering tactical, psychological, statistical, and comment signals.
+    Candidates are consumed in evidence-score order. Each match + market can
+    appear at most once across this generated batch.
+    """
+
+    def __init__(
+        self,
+        analyzer: EvidenceAnalyzer,
+        minimum_combined_odds: Decimal = Decimal("50"),
+    ) -> None:
+        self.analyzer = analyzer
+        self.minimum_combined_odds = minimum_combined_odds
+
+    def generate_candidates(
+        self, fixtures: Sequence[Fixture]
+    ) -> Sequence[Sequence[SelectionRef]]:
+        by_id = {fixture.id: fixture for fixture in fixtures}
+        eligible: list[tuple[Decimal, Decimal, SelectionRef]] = []
+
+        for assessment in self.analyzer.assess(fixtures):
+            fixture = by_id.get(assessment.selection.event_id)
+            if fixture is None or fixture.lineup_status == LineupStatus.UNAVAILABLE:
+                continue
+            if not assessment.evidence.qualifies_for(fixture.lineup_confidence):
+                continue
+            try:
+                single = build_slip(fixtures, (assessment.selection,))
+            except InvalidSelection:
+                continue
+            eligible.append(
+                (
+                    assessment.evidence.support_score_for(fixture.lineup_confidence),
+                    single.legs[0].outcome.odds,
+                    assessment.selection,
+                )
+            )
+
+        eligible.sort(key=lambda row: (row[0], row[1]), reverse=True)
+
+        candidates: list[tuple[SelectionRef, ...]] = []
+        pending: list[SelectionRef] = []
+        pending_markets: set[tuple[str, str]] = set()
+        used_markets: set[tuple[str, str]] = set()
+        combined_odds = Decimal("1")
+
+        for _support_score, odds, selection in eligible:
+            key = (selection.event_id, selection.market_id)
+            if key in used_markets or key in pending_markets:
+                continue
+
+            pending.append(selection)
+            pending_markets.add(key)
+            combined_odds *= odds
+
+            if combined_odds >= self.minimum_combined_odds:
+                candidates.append(tuple(pending))
+                used_markets.update(pending_markets)
+                pending = []
+                pending_markets.clear()
+                combined_odds = Decimal("1")
+
+        return tuple(candidates)
