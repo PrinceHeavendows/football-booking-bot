@@ -9,8 +9,12 @@ description = "Codex project for researching football and generating manual-entr
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+chatgpt = ["mcp[cli]>=2.0,<3"]
+
 [project.scripts]
 football-booking-bot = "football_booking_bot.cli:main"
+football-booking-mcp = "football_booking_bot.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

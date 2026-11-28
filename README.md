@@ -81,6 +81,10 @@ Once the project is open, `/start` runs the research workflow in the Codex chat.
 
 The research is initiated on demand in this Codex project. The local CLI alone does not perform web research or run as a background service.
 
+## Use with ChatGPT
+
+The optional MCP adapter lets an enabled ChatGPT app call the same slip-generation engine and return results in the active chat. ChatGPT performs the web research; the local server validates and scores the supplied feed. It binds only to loopback, does not save generated feeds/reports, and does not place bets. See [the ChatGPT connection guide](docs/chatgpt-mcp.md). The installable `start` skill is packaged at [chatgpt/football-booking-start.zip](chatgpt/football-booking-start.zip).
+
 ## Decisions to resolve
 
 - Define the recurring public-web source set; source availability varies across competitions and markets.

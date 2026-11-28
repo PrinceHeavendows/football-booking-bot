@@ -14,8 +14,27 @@ class DuplicateSelection(ValueError):
 class BookingHistory:
     """Persistent history for slips the user has booked manually."""
 
-    def __init__(self, database_path: str | Path) -> None:
+    def __init__(self, database_path: str | Path, *, read_only: bool = False) -> None:
         path = Path(database_path)
+        self.read_only = read_only
+        self._read_only_uri: str | None = None
+        self._has_table = True
+        if read_only:
+            if not path.is_file():
+                self.database_path: str | None = None
+                self._has_table = False
+                return
+            self.database_path = str(path)
+            self._read_only_uri = f"{path.resolve().as_uri()}?mode=ro"
+            with sqlite3.connect(self._read_only_uri, uri=True) as connection:
+                self._has_table = connection.execute(
+                    """
+                    SELECT 1 FROM sqlite_master
+                    WHERE type = 'table' AND name = 'booked_markets'
+                    """
+                ).fetchone() is not None
+            return
+
         if path.parent != Path(""):
             path.parent.mkdir(parents=True, exist_ok=True)
         self.database_path = str(path)
@@ -54,22 +73,28 @@ class BookingHistory:
 
     def is_used(self, event_id: str, market_id: str) -> bool:
         """Check deduplication state, expiring records at kickoff."""
+        if self.database_path is None or not self._has_table:
+            return False
         now = datetime.now(timezone.utc).isoformat(timespec="microseconds")
-        with sqlite3.connect(self.database_path) as connection:
-            connection.execute(
-                "DELETE FROM booked_markets WHERE kickoff_at <= ?", (now,)
-            )
+        if self.read_only:
+            assert self._read_only_uri is not None
+            connection_context = sqlite3.connect(self._read_only_uri, uri=True)
+        else:
+            connection_context = sqlite3.connect(self.database_path)
+        with connection_context as connection:
             row = connection.execute(
                 """
                 SELECT 1 FROM booked_markets
-                WHERE event_id = ? AND market_id = ?
+                WHERE event_id = ? AND market_id = ? AND kickoff_at > ?
                 """,
-                (event_id, market_id),
+                (event_id, market_id, now),
             ).fetchone()
         return row is not None
 
     def record_manual_booking(self, slip: BetSlip, booking_code: str) -> None:
         """Save a code after the user confirms manual booking on SportyBet."""
+        if self.read_only:
+            raise RuntimeError("Booking history is read-only.")
         if not booking_code.strip():
             raise ValueError("A SportyBet booking code is required.")
         keys = self._keys(slip)

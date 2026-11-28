@@ -31,6 +31,8 @@ def generate_report(
     fixtures: tuple[Fixture, ...],
     assessments: tuple[SelectionAssessment, ...],
     history_path: str | Path,
+    *,
+    history_read_only: bool = False,
 ) -> tuple[dict[str, Any], tuple[BetSlip, ...]]:
     """Run the deterministic strategy and return its report plus slip objects."""
     assessment_by_key = {
@@ -45,7 +47,7 @@ def generate_report(
     pipeline = SlipPipeline(
         _FixtureProvider(fixtures),
         EvidenceDrivenStrategy(_EvidenceAnalyzer(assessments)),
-        BookingHistory(history_path),
+        BookingHistory(history_path, read_only=history_read_only),
     )
     generated = pipeline.generate()
     slips = [
