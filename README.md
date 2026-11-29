@@ -90,7 +90,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\auto_sync.ps1 -Install
 ```
 
-The per-user scheduled task starts the watcher when you sign in. After a 30-second quiet period, it commits and pushes source, configuration, documentation, the packaged skill, `work/todays-feed.json`, and `outputs/slips.json`. It retries failed pushes and rebases local commits when `origin/main` advances. The output files are part of the public repository, so generated feeds and slips will be visible to anyone who can access it.
+The per-user scheduled task starts the watcher when you sign in and runs on battery or AC power. After a 30-second quiet period, it commits and pushes source, configuration, documentation, the packaged skill, `work/todays-feed.json`, and `outputs/slips.json`. It retries failed pushes and rebases local commits when `origin/main` advances. The output files are part of the public repository, so generated feeds and slips will be visible to anyone who can access it.
 
 The sync allowlist excludes the local `work/booked_markets.sqlite3` booking history, credentials, secret-named files, and other local work/output files. It also pauses if secret-like content is detected, a non-`main` branch is checked out, or the Git staging area already contains changes. The log stays in `.git/auto-sync.log` and is not published. To remove the background task, run `Set-ExecutionPolicy -Scope Process Bypass`, then run `.\scripts\auto_sync.ps1 -Uninstall`.
 
