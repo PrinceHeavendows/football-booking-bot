@@ -31,8 +31,16 @@ function Write-Log([string]$Message) {
 }
 
 function Invoke-Git([string[]]$Arguments, [switch]$AllowFailure) {
-    $result = & git -C $RepoRoot @Arguments 2>&1
-    $exitCode = $LASTEXITCODE
+    $savedPreference = $ErrorActionPreference
+    try {
+        # Windows PowerShell 5.1 turns Git's routine stderr progress into
+        # ErrorRecords; collect it without aborting a successful command.
+        $ErrorActionPreference = 'Continue'
+        $result = & git -C $RepoRoot @Arguments 2>&1
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $savedPreference
+    }
     if ($exitCode -ne 0 -and -not $AllowFailure) {
         throw "git $($Arguments -join ' ') failed ($exitCode): $($result -join ' ')"
     }
@@ -189,7 +197,7 @@ if ($Install) {
     $scriptPath = Join-Path $PSScriptRoot 'auto_sync.ps1'
     $action = New-ScheduledTaskAction -Execute $hostPath -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$scriptPath`"" -WorkingDirectory $RepoRoot
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $userId
-    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -Hidden
+    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -Hidden
     $principal = New-ScheduledTaskPrincipal -UserId $userId -LogonType Interactive -RunLevel Limited
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description 'Debounced, allowlisted GitHub sync for the football-booking-bot project.' -Force | Out-Null
     Start-ScheduledTask -TaskName $TaskName
