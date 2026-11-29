@@ -16,11 +16,11 @@ The first release does not place a stake or create a SportyBet share code progra
 
 - Require combined decimal odds of at least 50. There is no upper odds cap.
 - Prefer confirmed starting lineups. When they are not published yet, allow the most likely projected lineup at confidence 0.60 or higher, label it as predicted, and weight its lineup evidence by confidence. Skip unavailable or lower-confidence lineups.
-- Do not reuse a match + market selection on another slip before that match kicks off. A changed outcome or price in the same market still counts as the same selection for deduplication.
+- Do not reuse the same match + exact market line on another slip before kickoff. Market identity includes the source market ID and its line specifier, so Over 1.5 and Over 2.5 are distinct lines; the same line cannot be repeated with a changed outcome or price.
 - Generate every qualifying distinct slip; the number of matches per slip and slips per day is secondary to the lineup's combined tactical and psychological fit.
 - Consider player and coach form, mentality, philosophy, recent statistics, and recent public comments as evidence for predictions.
 - Treat match-fixing allegations as risk signals whose source and status must be recorded, not as established facts.
-- Cover Nigeria and all competitions available in public sources. Consider common pre-match markets: 1X2, double chance, draw-no-bet, goals, BTTS, team totals, corners, cards, and supported player props.
+- Cover Nigeria and all competitions available in public sources. Consider every practical source-supported market, with no 1X2-only restriction: 1X2, double chance, draw-no-bet, goal-total lines, BTTS, team totals, corners, cards, player props, and any other verifiable pre-match markets.
 - Use public reference odds when available to enforce the 50+ combined-odds threshold; they may differ from SportyBet.
 
 ## Initial strategy defaults
@@ -34,7 +34,7 @@ These are configurable operating defaults, not claims about outcome probability:
 - Evidence score weights: confirmed lineup and role fit 30%, recent player/team performance 25%, coach tactics and opponent fit 20%, injuries/rest/context 15%, verified recent comments 10%.
 - Integrity risk: unverified social posts are recorded as low-confidence warnings; credible reporting pauses the candidate for review; an official investigation or finding excludes the affected event until cleared.
 - If no plausible lineup, public reference odds, or sufficient evidence is available, skip the candidate. Never describe odds as sure.
-- Candidate selections are ranked by evidence score, then grouped into disjoint slips until each reaches 50 combined odds. Emit every such generated bundle; there is no daily slip or odds ceiling. This avoids enumerating every mathematical subset of every market.
+- Candidate selections across all supplied market types are ranked by evidence score, then grouped into disjoint slips until each reaches 50 combined odds. Emit every such generated bundle; there is no daily slip or odds ceiling. This avoids enumerating every mathematical subset of every market.
 
 ## Implementation plan
 
@@ -47,7 +47,7 @@ These are configurable operating defaults, not claims about outcome probability:
 
 ## Local slip generator
 
-The CLI accepts a normalized JSON feed assembled from public web research. Include fixtures with confirmed or projected lineups, public reference odds, and source-backed selection assessments. Predicted lineups must be labeled with confidence; the generator skips those below 0.60. Fixture start times and evidence timestamps must include a timezone. Each assessment has five 0–100 evidence components matching `config/strategy.defaults.json`, an integrity-risk label, and source records with a dimension, URL, publication/retrieval times, trust level, and short summary.
+The CLI accepts a normalized JSON feed assembled from public web research. Include fixtures with confirmed or projected lineups, all available source-backed market lines and outcomes, current public reference odds, and a separate assessment for each candidate selection. There is no market whitelist, so the generator can process 1X2, BTTS, goal totals (including different line specifiers such as 1.5 and 2.5), corners, cards, player props, or any other source-supported market. Predicted lineups must be labeled with confidence; the generator skips those below 0.60. Fixture start times and evidence timestamps must include a timezone. Each assessment has five 0–100 evidence components matching `config/strategy.defaults.json`, an integrity-risk label, and source records with a dimension, URL, publication/retrieval times, trust level, and short summary.
 
 Install and generate:
 
@@ -56,7 +56,7 @@ python -m pip install -e .
 python -m football_booking_bot.cli generate --input work/todays-feed.json --output outputs/slips.json
 ```
 
-After entering a slip on SportyBet and receiving its code, record it so its match + market pairs are excluded from future slips until kickoff:
+After entering a slip on SportyBet and receiving its code, record it so its exact match + market lines are excluded from future slips until kickoff:
 
 ```powershell
 python -m football_booking_bot.cli record --report outputs/slips.json --slip-id S001 --booking-code YOUR_CODE
@@ -80,6 +80,19 @@ python -m football_booking_bot.cli generate --input work/todays-feed.json --outp
 Once the project is open, `/start` runs the research workflow in the Codex chat. The repo-local skill and code are included in the clone.
 
 The research is initiated on demand in this Codex project. The local CLI alone does not perform web research or run as a background service.
+
+## Automatic GitHub updates
+
+This checkout can publish approved project changes to `origin/main` automatically. In PowerShell, run once from the repository folder:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\auto_sync.ps1 -Install
+```
+
+The per-user scheduled task starts the watcher when you sign in. After a 30-second quiet period, it commits and pushes source, configuration, documentation, the packaged skill, `work/todays-feed.json`, and `outputs/slips.json`. It retries failed pushes and rebases local commits when `origin/main` advances. The output files are part of the public repository, so generated feeds and slips will be visible to anyone who can access it.
+
+The sync allowlist excludes the local `work/booked_markets.sqlite3` booking history, credentials, secret-named files, and other local work/output files. It also pauses if secret-like content is detected, a non-`main` branch is checked out, or the Git staging area already contains changes. The log stays in `.git/auto-sync.log` and is not published. To remove the background task, run `Set-ExecutionPolicy -Scope Process Bypass`, then run `.\scripts\auto_sync.ps1 -Uninstall`.
 
 ## Use with ChatGPT
 

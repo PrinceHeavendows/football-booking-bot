@@ -3,7 +3,8 @@
   "scope": {
     "sport": "football",
     "competitions": "all_available_from_data_source",
-    "markets": [
+    "market_selection": "all_active_public_source_supported_markets",
+    "common_market_examples": [
       "match_result_1x2",
       "double_chance",
       "draw_no_bet",
@@ -49,12 +50,13 @@
     "official_investigation_or_finding": "exclude_until_cleared"
   },
   "deduplication": {
-    "key": ["event_id", "market_id"],
+    "key": ["event_id", "market_id", "specifier"],
     "expires": "kickoff",
-    "require_user_confirmation_after_manual_booking": true
+    "require_user_confirmation_after_manual_booking": true,
+    "specifier_identifies_market_line": true
   },
   "slip_composition": {
-    "method": "rank_by_evidence_then_pack_disjoint_match_market_selections",
+    "method": "rank_by_evidence_then_pack_disjoint_event_market_specifier_selections",
     "emit_every_generated_bundle_meeting_minimum_odds": true,
     "maximum_slips": null,
     "maximum_combined_odds": null

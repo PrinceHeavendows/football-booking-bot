@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from dataclasses import replace
 
 from .booking_history import BookingHistory
-from .models import BetSlip, LineupStatus
+from .models import BetSlip, LineupStatus, market_key
 from .ports import FixtureProvider, Strategy
 from .slips import build_slip, format_for_sportybet
 
@@ -47,14 +47,16 @@ class SlipPipeline:
                 markets=tuple(
                     market
                     for market in fixture.markets
-                    if not self.booking_history.is_used(fixture.id, market.id)
+                    if not self.booking_history.is_used(
+                        fixture.id, market.id, market.specifier
+                    )
                 ),
             )
             for fixture in upcoming
         )
         candidates = self.strategy.generate_candidates(fixtures)
         generated: list[tuple[BetSlip, str]] = []
-        markets_used_this_run: set[tuple[str, str]] = set()
+        markets_used_this_run: set[tuple[str, str, str]] = set()
 
         for selections in candidates:
             slip = build_slip(fixtures, selections)
@@ -62,13 +64,14 @@ class SlipPipeline:
                 continue
 
             market_keys = {
-                (leg.fixture.id, leg.market.id) for leg in slip.legs
+                market_key(leg.fixture.id, leg.market.id, leg.market.specifier)
+                for leg in slip.legs
             }
             if market_keys & markets_used_this_run:
                 continue
             if any(
-                self.booking_history.is_used(event_id, market_id)
-                for event_id, market_id in market_keys
+                self.booking_history.is_used(event_id, market_id, specifier or None)
+                for event_id, market_id, specifier in market_keys
             ):
                 continue
 

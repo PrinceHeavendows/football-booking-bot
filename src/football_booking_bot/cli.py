@@ -39,7 +39,7 @@ def _record(args: argparse.Namespace) -> int:
     BookingHistory(args.history).record_manual_booking(
         slip_from_report(slip_data), args.booking_code
     )
-    print(f"Recorded {args.slip_id}; its match + market pairs expire at kickoff.")
+    print(f"Recorded {args.slip_id}; its exact market lines expire at kickoff.")
     return 0
 
 

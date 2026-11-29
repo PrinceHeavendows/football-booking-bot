@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Protocol, Sequence
 
 from .evidence import EvidenceProfile
-from .models import Fixture, LineupStatus, SelectionRef
+from .models import Fixture, LineupStatus, SelectionRef, market_key
 from .slips import InvalidSelection, build_slip
 
 
@@ -29,8 +29,9 @@ class EvidenceDrivenStrategy:
 
     The analyzer is responsible for producing source-backed evidence scores and
     considering tactical, psychological, statistical, and comment signals.
-    Candidates are consumed in evidence-score order. Each match + market can
-    appear at most once across this generated batch.
+    Candidates are consumed in evidence-score order. Each exact match + market
+    line can appear at most once across this generated batch. The strategy has
+    no market whitelist; it evaluates every assessed market in the feed.
     """
 
     def __init__(
@@ -69,12 +70,14 @@ class EvidenceDrivenStrategy:
 
         candidates: list[tuple[SelectionRef, ...]] = []
         pending: list[SelectionRef] = []
-        pending_markets: set[tuple[str, str]] = set()
-        used_markets: set[tuple[str, str]] = set()
+        pending_markets: set[tuple[str, str, str]] = set()
+        used_markets: set[tuple[str, str, str]] = set()
         combined_odds = Decimal("1")
 
         for _support_score, odds, selection in eligible:
-            key = (selection.event_id, selection.market_id)
+            key = market_key(
+                selection.event_id, selection.market_id, selection.specifier
+            )
             if key in used_markets or key in pending_markets:
                 continue
 

@@ -29,6 +29,6 @@ ChatGPT skill availability and MCP permissions depend on the account plan and wo
 - Each `/start` is an on-demand request. It returns slips in the active ChatGPT conversation; it does not push unsolicited updates into an open chat.
 - ChatGPT must have web research available in the conversation to collect current fixtures, lineups, comments, statistics, and reference odds. The local MCP server only runs the deterministic strategy engine.
 - The generated slip uses public reference odds. Check the market and current price on SportyBet before manual entry.
-- A generated slip is not recorded as booked. After manual booking, use the CLI `record` command so later runs can exclude its match + market pairs until kickoff.
+- A generated slip is not recorded as booked. After manual booking, use the CLI `record` command so later runs can exclude its exact match + market lines until kickoff.
 
 Official references: [Build skills](https://learn.chatgpt.com/docs/build-skills), [Add a custom MCP server](https://developers.openai.com/api/docs/guides/custom-mcp-server), and [MCP server quickstart](https://developers.openai.com/plugins/build/app-quickstart).

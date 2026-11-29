@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Sequence
 
-from .models import BetSlip, Fixture, SelectionRef, SlipLeg
+from .models import BetSlip, Fixture, SelectionRef, SlipLeg, market_key
 
 
 class InvalidSelection(ValueError):
@@ -22,10 +22,12 @@ def build_slip(
 
     fixtures_by_id = {fixture.id: fixture for fixture in fixtures}
     legs: list[SlipLeg] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, str]] = set()
 
     for selection in selections:
-        key = (selection.event_id, selection.market_id)
+        key = market_key(
+            selection.event_id, selection.market_id, selection.specifier
+        )
         if key in seen:
             raise InvalidSelection(f"Duplicate match + market: {key}")
         seen.add(key)

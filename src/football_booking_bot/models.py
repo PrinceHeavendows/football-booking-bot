@@ -6,6 +6,13 @@ from decimal import Decimal
 from enum import StrEnum
 
 
+def market_key(
+    event_id: str, market_id: str, specifier: str | None
+) -> tuple[str, str, str]:
+    """Identify one exact market, including a line such as goals over 2.5."""
+    return (event_id, market_id, specifier or "")
+
+
 class LineupStatus(StrEnum):
     CONFIRMED = "confirmed"
     PREDICTED = "predicted"

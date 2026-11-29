@@ -11,7 +11,27 @@ venv/
 
 outputs/*
 !outputs/.gitkeep
+!outputs/slips.json
 
 work/*
 !work/todays-feed.template.json
+!work/todays-feed.json
 !work/.gitkeep
+
+# Local credentials and private state must never be published by auto-sync.
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*
+*secrets*
+*access-token*
+*private-key*
