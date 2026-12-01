@@ -17,6 +17,7 @@ work/*
 !work/todays-feed.template.json
 !work/todays-feed.json
 !work/.gitkeep
+work/strategy_reviews/
 
 # Local credentials and private state must never be published by auto-sync.
 .env
