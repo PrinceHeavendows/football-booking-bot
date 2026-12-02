@@ -29,10 +29,10 @@ class EvidenceDrivenStrategy:
 
     The analyzer is responsible for producing source-backed evidence scores and
     considering tactical, psychological, statistical, and comment signals.
-    Candidates are consumed in estimated-probability order, with evidence
-    support as the tie-breaker. Match-result markets are rejected by the slip
-    validator; other assessed market families are eligible without a whitelist.
-    Each exact match + market line can appear at most once across the batch.
+    For each fixture, the highest-probability qualifying non-result market is
+    selected, with evidence support and odds as tie-breakers. Those selections
+    are then consumed in probability order to form slips. Each fixture can
+    contribute only one market to a generated batch.
     """
 
     def __init__(
@@ -74,6 +74,15 @@ class EvidenceDrivenStrategy:
             )
 
         eligible.sort(key=lambda row: (row[0], row[1], row[2]), reverse=True)
+
+        highest_by_fixture: list[tuple[Decimal, Decimal, Decimal, SelectionRef]] = []
+        seen_fixtures: set[str] = set()
+        for candidate in eligible:
+            fixture_id = candidate[3].event_id
+            if fixture_id not in seen_fixtures:
+                highest_by_fixture.append(candidate)
+                seen_fixtures.add(fixture_id)
+        eligible = highest_by_fixture
 
         candidates: list[tuple[SelectionRef, ...]] = []
         pending: list[SelectionRef] = []

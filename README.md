@@ -20,7 +20,8 @@ The first release does not place a stake or create a SportyBet share code progra
 - Generate every qualifying distinct slip; the number of matches per slip and slips per day is secondary to the lineup's combined tactical and psychological fit.
 - Consider player and coach form, mentality, philosophy, recent statistics, and recent public comments as evidence for predictions.
 - Treat match-fixing allegations as risk signals whose source and status must be recorded, not as established facts.
-- Cover Nigeria and all competitions available in public sources. Consider every practical source-supported market, with no 1X2-only restriction: 1X2, double chance, draw-no-bet, goal-total lines, BTTS, team totals, corners, cards, player props, and any other verifiable pre-match markets.
+- Cover Nigeria and the broadest available competition set. Exclude match-result/winner markets entirely, including 1X2, home/draw/away, moneyline, double chance, draw-no-bet, and handicap-result lines. Search widely across non-result markets: goals and team totals, BTTS, halves, corners, cards, offsides, goalkeeper saves, player props, exact score, time bands, and other markets when their exact line can be verified.
+- Give each assessed outcome a source-backed estimated probability and display it as a percentage. Within each fixture, choose the highest-probability outcome that passes the evidence, lineup, price, freshness, and integrity checks; use evidence support and then odds as tie-breakers.
 - Use public reference odds when available to enforce the 50+ combined-odds threshold; they may differ from SportyBet.
 
 ## Initial strategy defaults
@@ -34,7 +35,7 @@ These are configurable operating defaults, not claims about outcome probability:
 - Evidence score weights: confirmed lineup and role fit 30%, recent player/team performance 25%, coach tactics and opponent fit 20%, injuries/rest/context 15%, verified recent comments 10%.
 - Integrity risk: unverified social posts are recorded as low-confidence warnings; credible reporting pauses the candidate for review; an official investigation or finding excludes the affected event until cleared.
 - If no plausible lineup, public reference odds, or sufficient evidence is available, skip the candidate. Never describe odds as sure.
-- Candidate selections across all supplied market types are ranked by evidence score, then grouped into disjoint slips until each reaches 50 combined odds. Emit every such generated bundle; there is no daily slip or odds ceiling. This avoids enumerating every mathematical subset of every market.
+- Candidate selections are ranked by estimated probability, with evidence support and odds as tie-breakers. The highest-probability qualified non-result market is selected for each fixture, then those fixture selections are grouped into disjoint slips until each reaches 50 combined odds. Emit every such generated bundle; there is no daily slip or odds ceiling. This avoids stacking multiple markets from one match or enumerating every mathematical subset.
 
 ## Implementation plan
 
@@ -47,7 +48,7 @@ These are configurable operating defaults, not claims about outcome probability:
 
 ## Local slip generator
 
-The CLI accepts a normalized JSON feed assembled from public web research. Include fixtures with confirmed or projected lineups, all available source-backed market lines and outcomes, current public reference odds, and a separate assessment for each candidate selection. There is no market whitelist, so the generator can process 1X2, BTTS, goal totals (including different line specifiers such as 1.5 and 2.5), corners, cards, player props, or any other source-supported market. Predicted lineups must be labeled with confidence; the generator skips those below 0.60. Fixture start times and evidence timestamps must include a timezone. Each assessment has five 0–100 evidence components matching `config/strategy.defaults.json`, an integrity-risk label, and source records with a dimension, URL, publication/retrieval times, trust level, and short summary.
+The CLI accepts a normalized JSON feed assembled from public web research. Include fixtures with confirmed or projected lineups, every available source-backed non-result market line and outcome, current public reference odds, and a separate assessment for each candidate outcome. It excludes match-result/winner markets such as 1X2, double chance, and draw-no-bet, but has no fixed whitelist for the remaining markets. It ranks candidates by source-backed probability, displays percentages, and keeps the highest-probability qualified market per fixture. Predicted lineups must be labeled with confidence; the generator skips those below 0.60. Fixture start times and evidence timestamps must include a timezone. Each assessment has five 0–100 evidence components matching `config/strategy.defaults.json`, an integrity-risk label, and source records with a dimension, URL, publication/retrieval times, trust level, and short summary. Every outcome used in a slip must include an estimated probability from 0 to 1, its method, source URL, and timezone-aware retrieval time; the generator skips missing or stale probabilities.
 
 Install and generate:
 
@@ -69,7 +70,7 @@ The local CLI formats and filters researched data; it does not fetch web pages d
 The project includes optional source adapters for the public repositories reviewed for this workflow. They create research snapshots under `work/`, which remains local and is excluded from GitHub sync. These snapshots are discovery and analysis inputs only; they do not meet the normalized slip-feed requirements by themselves.
 
 ```powershell
-# Find same-day OpenFootball fixture candidates (default date: Africa/Lagos today)
+# Find same-day fixture candidates from OpenFootball and open-matchday (Lagos date by default)
 python -m football_booking_bot.cli sources fixtures --output work/fixture-candidates.json
 
 # Score the settled 1X2 model dataset against its own recorded outcomes
@@ -85,7 +86,7 @@ python -m football_booking_bot.cli sources soccerdata --provider FBref --league 
 
 SoccerData's current package metadata requires Python earlier than 3.15. Use Python 3.14 or earlier for that optional adapter; the other project commands do not require it.
 
-OpenFootball provides community-maintained fixture candidates, but times have no guaranteed timezone and coverage may be incomplete; verify every match and kickoff with an official or reputable current source. For Nigeria, the latest file in OpenFootball's Nigeria directory may be from a completed season, so it is not a current NPFL schedule. SoccerData scrapes third-party websites; league coverage, fields, and scraper availability vary. StatsBomb Open Data is a selected historical archive, not live lineups or complete coverage; published analysis derived from it must credit StatsBomb and include the logo required by its terms. The prediction dataset contains settled 1X2 probabilities, not future picks or odds, and is licensed CC BY 4.0; derived calibration summaries retain attribution. These repositories do not supply SportyBet prices, comments, confirmed current lineups, or every market.
+Fixture discovery merges [OpenFootball](https://github.com/openfootball/football.json) with [open-matchday](https://github.com/oladeeayo/open-matchday), whose current public index tracks about 75 competitions and is updated daily. This widens discovery beyond prominent leagues, but it is not exhaustive worldwide. Both feeds provide unverified candidates: confirm every match, kickoff, and timezone with an official or reputable current source. open-matchday is for informational, non-commercial use with attribution, and upstream provider terms also apply; OpenFootball describes its data as public-domain/CC0. For Nigeria, OpenFootball's latest file may be from a completed season, so the current NPFL schedule can still be missing. Neither feed supplies odds, lineups, probabilities, comments, or every market. SoccerData scrapes third-party websites; league coverage, fields, and scraper availability vary. StatsBomb Open Data is a selected historical archive, not live lineups or complete coverage; published analysis derived from it must credit StatsBomb and include the logo required by its terms. The prediction dataset contains settled 1X2 probabilities, not future picks or odds, and is licensed CC BY 4.0; derived calibration summaries retain attribution. Public odds are reference prices only and must be checked manually on SportyBet.
 
 See [the source integration guide](docs/source-integrations.md) for roles, commands, caveats, and citations. Use `/start` to research current fixtures and markets; source snapshots still require current source checks before they can support a pick.
 

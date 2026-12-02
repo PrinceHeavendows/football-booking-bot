@@ -86,6 +86,8 @@ _RESULT_MARKET_IDS = {
     "match_odds",
     "full_time_result",
     "fulltime_result",
+    "result",
+    "final_result",
     "match_winner",
     "winner",
     "winning_team",
@@ -98,6 +100,7 @@ _RESULT_MARKET_IDS = {
 }
 _RESULT_MARKET_PHRASES = (
     "match result",
+    "final result",
     "match odds",
     "full time result",
     "full-time result",
@@ -111,6 +114,11 @@ _RESULT_MARKET_PHRASES = (
     "half-time/full-time",
     "ht/ft",
     "match winner",
+    "winner",
+    "home win",
+    "away win",
+    "home team win",
+    "away team win",
     "winning team",
     "win to nil",
     "to win the match",
@@ -152,7 +160,10 @@ def is_match_result_market(market: Market) -> bool:
         re.sub(r"[^a-z0-9]+", "_", outcome.id.casefold()).strip("_")
         for outcome in market.outcomes
     }
-    outcome_names = {outcome.name.casefold().strip() for outcome in market.outcomes}
+    outcome_names = {
+        re.sub(r"\s+", " ", outcome.name.casefold().replace("/", " or ")).strip()
+        for outcome in market.outcomes
+    }
     double_chance_names = {
         "home or draw",
         "draw or home",
@@ -163,12 +174,18 @@ def is_match_result_market(market: Market) -> bool:
     }
     if outcome_ids & {"1x", "x2", "12"} or outcome_names & double_chance_names:
         return True
-    has_draw = "draw" in outcome_ids or "draw" in outcome_names
-    has_home = bool(outcome_ids & {"home", "home_win", "1"}) or bool(
-        outcome_names & {"home", "home win", "1"}
+    has_draw = bool(outcome_ids & {"draw", "x", "tie"}) or bool(
+        outcome_names & {"draw", "tie", "x"}
     )
-    has_away = bool(outcome_ids & {"away", "away_win", "2"}) or bool(
-        outcome_names & {"away", "away win", "2"}
+    has_home = bool(
+        outcome_ids & {"home", "home_win", "home_team", "hometeam", "1"}
+    ) or bool(
+        outcome_names & {"home", "home team", "home win", "home team win", "1"}
+    )
+    has_away = bool(
+        outcome_ids & {"away", "away_win", "away_team", "awayteam", "2"}
+    ) or bool(
+        outcome_names & {"away", "away team", "away win", "away team win", "2"}
     )
     return has_home and has_draw and has_away
 
