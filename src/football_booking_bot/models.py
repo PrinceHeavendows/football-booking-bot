@@ -87,7 +87,10 @@ _RESULT_MARKET_IDS = {
     "full_time_result",
     "fulltime_result",
     "match_winner",
+    "winner",
     "winning_team",
+    "moneyline",
+    "money_line",
     "double_chance",
     "draw_no_bet",
     "asian_handicap",
@@ -98,13 +101,29 @@ _RESULT_MARKET_PHRASES = (
     "match odds",
     "full time result",
     "full-time result",
+    "first half result",
+    "first-half result",
+    "second half result",
+    "second-half result",
+    "half time result",
+    "half-time result",
+    "half time/full time",
+    "half-time/full-time",
+    "ht/ft",
     "match winner",
     "winning team",
+    "win to nil",
+    "to win the match",
+    "team to win",
+    "win either half",
+    "win both halves",
     "double chance",
     "draw no bet",
     "asian handicap",
     "three-way handicap",
     "3-way result",
+    "moneyline",
+    "money line",
     "1x2",
 )
 
@@ -116,6 +135,10 @@ def is_match_result_market(market: Market) -> bool:
     team totals, corners, cards, player props, and other source-supported lines.
     """
     normalized_id = re.sub(r"[^a-z0-9]+", "_", market.id.casefold()).strip("_")
+    if normalized_id in {"1x", "x2", "12"} or normalized_id.startswith(
+        "double_chance_"
+    ):
+        return True
     searchable = f"{market.id} {market.name}".casefold()
     searchable = re.sub(r"[_/]+", " ", searchable)
     searchable = re.sub(r"\s+", " ", searchable).strip()
@@ -130,6 +153,16 @@ def is_match_result_market(market: Market) -> bool:
         for outcome in market.outcomes
     }
     outcome_names = {outcome.name.casefold().strip() for outcome in market.outcomes}
+    double_chance_names = {
+        "home or draw",
+        "draw or home",
+        "draw or away",
+        "away or draw",
+        "home or away",
+        "away or home",
+    }
+    if outcome_ids & {"1x", "x2", "12"} or outcome_names & double_chance_names:
+        return True
     has_draw = "draw" in outcome_ids or "draw" in outcome_names
     has_home = bool(outcome_ids & {"home", "home_win", "1"}) or bool(
         outcome_names & {"home", "home win", "1"}

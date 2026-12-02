@@ -19,6 +19,7 @@ class InvalidSelection(ValueError):
 
 
 MAX_REFERENCE_ODDS_AGE = timedelta(hours=3)
+MAX_PROBABILITY_AGE = timedelta(hours=24)
 
 
 def build_slip(
@@ -69,11 +70,22 @@ def build_slip(
             raise InvalidSelection(
                 f"Outcome lacks a source-backed probability: {selection.outcome_id}"
             )
+        if outcome.probability_retrieved_at is None:
+            raise InvalidSelection(
+                f"Outcome probability lacks a retrieval timestamp: {selection.outcome_id}"
+            )
+        now = datetime.now(timezone.utc)
+        probability_age = now - outcome.probability_retrieved_at.astimezone(
+            timezone.utc
+        )
+        if probability_age < timedelta(0) or probability_age > MAX_PROBABILITY_AGE:
+            raise InvalidSelection(
+                f"Outcome probability is stale: {selection.outcome_id}"
+            )
         if outcome.odds_source_url is None or outcome.odds_retrieved_at is None:
             raise InvalidSelection(
                 f"Public reference odds lack a source or timestamp: {selection.outcome_id}"
             )
-        now = datetime.now(timezone.utc)
         odds_age = now - outcome.odds_retrieved_at.astimezone(timezone.utc)
         if odds_age < timedelta(0) or odds_age > MAX_REFERENCE_ODDS_AGE:
             raise InvalidSelection(

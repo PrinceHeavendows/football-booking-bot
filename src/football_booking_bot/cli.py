@@ -11,7 +11,7 @@ from .json_feed import load_feed
 from .reporting import slip_from_report
 from .sources import (
     SourceError,
-    openfootball_candidates,
+    fixture_candidates,
     prediction_calibration,
     soccerdata_extract,
     statsbomb_catalog,
@@ -56,9 +56,20 @@ def _record(args: argparse.Namespace) -> int:
 
 def _source_fixtures(args: argparse.Namespace) -> int:
     target_date = date.fromisoformat(args.date)
-    payload = openfootball_candidates(target_date, args.season)
+    payload = fixture_candidates(target_date, args.season)
     output = write_json(args.output, payload)
-    print(f"Saved {payload['candidate_count']} unverified fixture candidate(s): {output}")
+    print(
+        f"Saved {payload['candidate_count']} unverified fixture candidate(s) "
+        f"across {payload['competition_count']} competitions: {output}"
+    )
+    for source in payload["source_reports"]:
+        print(f"  {source['name']}: {source['candidate_count']} candidate(s)")
+    if payload["source_errors"]:
+        for source_error in payload["source_errors"]:
+            print(
+                f"  Source unavailable: {source_error['source']}: "
+                f"{source_error['error']}"
+            )
     print("Confirm fixture identity and kickoff timezone from current official or reputable sources before use.")
     return 0
 
@@ -123,7 +134,7 @@ def main() -> int:
     source_commands = sources.add_subparsers(dest="source_command", required=True)
 
     fixtures = source_commands.add_parser(
-        "fixtures", help="Discover OpenFootball fixture candidates for a date"
+        "fixtures", help="Discover fixture candidates across available public sources"
     )
     fixtures.add_argument("--date", default=today_lagos().isoformat(), help="Date in YYYY-MM-DD (Africa/Lagos default)")
     fixtures.add_argument("--season", default=None, help="Season such as 2026-27; inferred from date if omitted")

@@ -12,9 +12,11 @@ import inspect
 import io
 import json
 import math
+import re
 import urllib.error
 import urllib.request
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -23,6 +25,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 OPENFOOTBALL_API = "https://api.github.com/repos/openfootball/football.json/git/trees/master?recursive=1"
 OPENFOOTBALL_RAW = "https://raw.githubusercontent.com/openfootball/football.json/master/"
+OPEN_MATCHDAY_TREE = "https://api.github.com/repos/oladeeayo/open-matchday/git/trees/master?recursive=1"
+OPEN_MATCHDAY_RAW = "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/"
+OPEN_MATCHDAY_INDEX = OPEN_MATCHDAY_RAW + "LEAGUE_INDEX.md"
 PREDICTIONS_CSV = "https://raw.githubusercontent.com/serayd61/football-predictions-open-data/main/data/all.csv"
 STATSBOMB_RAW = "https://raw.githubusercontent.com/hudl/open-data/master/data/"
 PREDICTIONS_LICENSE = "CC BY 4.0"
@@ -172,6 +177,7 @@ def openfootball_candidates(
                     "timezone": None,
                     "status": "unverified_candidate",
                     "source": "OpenFootball / football.json",
+                    "source_license": "Public domain / CC0 as stated by the repository.",
                     "source_url": url,
                     "source_path": source_path,
                     "requires_official_fixture_and_timezone_check": True,
@@ -192,6 +198,276 @@ def openfootball_candidates(
             "Published match times do not provide a guaranteed timezone.",
             "No lineups, odds, or player-level statistics are included.",
             "Candidates must be checked against official or reputable current sources before research or slip generation.",
+        ],
+    }
+
+
+def _open_matchday_season_code(season: str) -> str:
+    match = re.fullmatch(r"(\d{4})-(\d{2})", season)
+    if match is None:
+        raise SourceError(
+            f"Season must use the YYYY-YY format for open-matchday: {season!r}."
+        )
+    return f"{int(match.group(1)) % 100:02d}{match.group(2)}"
+
+
+def _open_matchday_league_index(
+    *, cache_dir: Path
+) -> dict[str, tuple[str, str]]:
+    try:
+        index_text = _get_bytes(
+            OPEN_MATCHDAY_INDEX,
+            cache_dir=cache_dir,
+            cache_seconds=12 * 60 * 60,
+        ).decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise SourceError("open-matchday's league index was not valid UTF-8.") from exc
+
+    leagues: dict[str, tuple[str, str]] = {}
+    row_pattern = re.compile(
+        r"^\|\s*`(?P<folder>[^`]+)`\s*\|\s*(?P<league>[^|]+)\|\s*(?P<country>[^|]+)\|",
+        re.MULTILINE,
+    )
+    for match in row_pattern.finditer(index_text):
+        leagues[match.group("folder")] = (
+            match.group("league").strip(),
+            match.group("country").strip(),
+        )
+    return leagues
+
+
+def open_matchday_candidates(
+    for_date: date,
+    season: str | None = None,
+    *,
+    cache_dir: Path = Path("work/source-cache/open-matchday"),
+) -> dict[str, Any]:
+    """Read broad, daily fixture CSVs from the open-matchday public repository.
+
+    The repository currently tracks 75 competitions. Its fixture dates and
+    kickoff strings are discovery data only: keep the published time intact
+    and verify the event, date, and timezone with an official source.
+    """
+    season = season or default_season(for_date)
+    season_code = _open_matchday_season_code(season)
+    tree = _get_json(
+        OPEN_MATCHDAY_TREE,
+        cache_dir=cache_dir,
+        cache_seconds=6 * 60 * 60,
+    )
+    fixture_paths = sorted(
+        item.get("path", "")
+        for item in tree.get("tree", [])
+        if item.get("type") == "blob"
+        and item.get("path", "").startswith("data/")
+        and item.get("path", "").endswith(f"/fixtures_{season_code}.csv")
+    )
+    if not fixture_paths:
+        raise SourceError(
+            f"open-matchday has no fixture CSV files for season {season_code}."
+        )
+
+    league_index = _open_matchday_league_index(cache_dir=cache_dir)
+    target = for_date.isoformat()
+    candidates: list[dict[str, Any]] = []
+    failed_paths: list[dict[str, str]] = []
+
+    def read_fixture_file(path: str) -> tuple[str, list[dict[str, Any]]]:
+        url = OPEN_MATCHDAY_RAW + path
+        body = _get_bytes(url, cache_dir=cache_dir, cache_seconds=30 * 60)
+        try:
+            rows = csv.DictReader(io.StringIO(body.decode("utf-8-sig")))
+            required_columns = {"date", "time", "home", "away"}
+            if not required_columns.issubset(set(rows.fieldnames or ())):
+                raise SourceError(
+                    f"Fixture CSV is missing required columns: {path}"
+                )
+            return path, [row for row in rows if row.get("date", "")[:10] == target]
+        except (UnicodeDecodeError, csv.Error) as exc:
+            raise SourceError(f"Could not parse fixture CSV {path}: {exc}") from exc
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        futures = {
+            executor.submit(read_fixture_file, path): path for path in fixture_paths
+        }
+        for future in as_completed(futures):
+            path = futures[future]
+            try:
+                path, rows = future.result()
+            except SourceError as exc:
+                failed_paths.append({"path": path, "error": str(exc)})
+                continue
+
+            folder = path.split("/")[1] if len(path.split("/")) > 2 else "unknown"
+            league, country = league_index.get(folder, (folder, ""))
+            source_url = OPEN_MATCHDAY_RAW + path
+            for row in rows:
+                home = (row.get("home") or "").strip()
+                away = (row.get("away") or "").strip()
+                if not home or not away:
+                    continue
+                published_date = (row.get("date") or "")[:10]
+                published_time = (row.get("time") or "").strip() or None
+                stable_key = (
+                    f"open-matchday:{folder}:{published_date}:{home}:{away}"
+                )
+                candidates.append(
+                    {
+                        "id": "om-"
+                        + hashlib.sha256(stable_key.encode("utf-8")).hexdigest()[:16],
+                        "competition": f"{league} ({country})" if country else league,
+                        "home_team": home,
+                        "away_team": away,
+                        "date": published_date,
+                        "time_as_published": published_time,
+                        "timezone": None,
+                        "status": "unverified_candidate",
+                        "source": "open-matchday",
+                        "source_url": source_url,
+                        "source_path": path,
+                        "source_license": "Informational, non-commercial use with attribution; upstream provider terms also apply.",
+                        "requires_official_fixture_and_timezone_check": True,
+                    }
+                )
+
+    candidates.sort(
+        key=lambda item: (
+            item["competition"],
+            item["date"],
+            item["time_as_published"] or "",
+            item["home_team"],
+            item["away_team"],
+        )
+    )
+    return {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "requested_date": target,
+        "season": season,
+        "season_code": season_code,
+        "source": "https://github.com/oladeeayo/open-matchday",
+        "source_license": "Informational, non-commercial use with attribution; upstream provider terms also apply.",
+        "competition_count": len(league_index),
+        "fixture_files_checked": len(fixture_paths),
+        "candidate_count": len(candidates),
+        "candidates": candidates,
+        "failed_files": failed_paths,
+        "limitations": [
+            "The source tracks a broad but finite set of competitions, not every football competition worldwide.",
+            "Published fixtures are unverified candidates; independently check the event and kickoff.",
+            "The source publishes dates and times in its own conventions; timezone is intentionally left unknown.",
+            "No lineups, injuries, odds, comments, or market probabilities are included.",
+            "Use is informational and non-commercial; attribute open-matchday and follow each upstream provider's terms.",
+        ],
+    }
+
+
+def _fixture_dedupe_key(candidate: dict[str, Any]) -> tuple[str, str, str]:
+    def normalize_team(value: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "", value.casefold())
+
+    return (
+        str(candidate.get("date", "")),
+        normalize_team(str(candidate.get("home_team", ""))),
+        normalize_team(str(candidate.get("away_team", ""))),
+    )
+
+
+def fixture_candidates(
+    for_date: date,
+    season: str | None = None,
+    *,
+    openfootball_cache_dir: Path = Path("work/source-cache/openfootball"),
+    open_matchday_cache_dir: Path = Path("work/source-cache/open-matchday"),
+) -> dict[str, Any]:
+    """Merge broad daily fixtures from every configured public source."""
+    collected: list[dict[str, Any]] = []
+    source_reports: list[dict[str, Any]] = []
+    source_errors: list[dict[str, str]] = []
+
+    adapters = (
+        (
+            "OpenFootball",
+            lambda: openfootball_candidates(
+                for_date, season, cache_dir=openfootball_cache_dir
+            ),
+        ),
+        (
+            "open-matchday",
+            lambda: open_matchday_candidates(
+                for_date, season, cache_dir=open_matchday_cache_dir
+            ),
+        ),
+    )
+    for source_name, adapter in adapters:
+        try:
+            payload = adapter()
+        except SourceError as exc:
+            source_errors.append({"source": source_name, "error": str(exc)})
+            continue
+        source_reports.append(
+            {
+                "name": source_name,
+                "source": payload.get("source"),
+                "license": payload.get("source_license"),
+                "candidate_count": payload.get("candidate_count", 0),
+                "failed_files": payload.get("failed_files", []),
+            }
+        )
+        collected.extend(payload.get("candidates", []))
+
+    if not source_reports:
+        detail = "; ".join(
+            f"{item['source']}: {item['error']}" for item in source_errors
+        )
+        raise SourceError(f"All fixture sources failed. {detail}")
+
+    merged: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for candidate in collected:
+        key = _fixture_dedupe_key(candidate)
+        existing = merged.get(key)
+        if existing is None:
+            candidate["source_records"] = [
+                {
+                    "name": candidate.get("source"),
+                    "url": candidate.get("source_url"),
+                    "license": candidate.get("source_license"),
+                }
+            ]
+            merged[key] = candidate
+            continue
+        record = {
+            "name": candidate.get("source"),
+            "url": candidate.get("source_url"),
+            "license": candidate.get("source_license"),
+        }
+        if record not in existing["source_records"]:
+            existing["source_records"].append(record)
+
+    candidates = sorted(
+        merged.values(),
+        key=lambda item: (
+            item["date"],
+            item["time_as_published"] or "",
+            item["competition"],
+            item["home_team"],
+            item["away_team"],
+        ),
+    )
+    return {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "requested_date": for_date.isoformat(),
+        "season": season or default_season(for_date),
+        "source": "OpenFootball + open-matchday",
+        "source_reports": source_reports,
+        "source_errors": source_errors,
+        "candidate_count": len(candidates),
+        "competition_count": len({item["competition"] for item in candidates}),
+        "candidates": candidates,
+        "limitations": [
+            "This is a multi-source discovery list, not a verified fixture feed.",
+            "Coverage differs by source and is not exhaustive worldwide.",
+            "Times and timezone fields must be confirmed from official or reputable current sources before slip research.",
+            "The sources provide fixtures only; they do not provide current lineups, odds, probabilities, injuries, or comments.",
         ],
     }
 
