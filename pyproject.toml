@@ -11,6 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 chatgpt = ["mcp[cli]>=2.0,<3"]
+research = ["soccerdata>=1.9.0"]
 
 [project.scripts]
 football-booking-bot = "football_booking_bot.cli:main"

@@ -64,6 +64,29 @@ python -m football_booking_bot.cli record --report outputs/slips.json --slip-id 
 
 The local CLI formats and filters researched data; it does not fetch web pages directly. For a current run in this Codex project, invoke `/start`. The project skill gathers public web evidence, writes the feed using [the research workflow](docs/public-web-research.md), and runs the local strategy engine. No separate service or API key is needed for this in-session workflow. Public reference odds and market availability must still be checked manually on SportyBet.
 
+## Public research repositories
+
+The project includes optional source adapters for the public repositories reviewed for this workflow. They create research snapshots under `work/`, which remains local and is excluded from GitHub sync. These snapshots are discovery and analysis inputs only; they do not meet the normalized slip-feed requirements by themselves.
+
+```powershell
+# Find same-day OpenFootball fixture candidates (default date: Africa/Lagos today)
+python -m football_booking_bot.cli sources fixtures --output work/fixture-candidates.json
+
+# Score the settled 1X2 model dataset against its own recorded outcomes
+python -m football_booking_bot.cli sources calibrate --output work/prediction-calibration.json
+
+# List historical StatsBomb competition/season coverage
+python -m football_booking_bot.cli sources statsbomb catalog --output work/statsbomb-catalog.json
+
+# Optional SoccerData scraper install, then fetch a provider-specific table
+python -m pip install -e .[research]
+python -m football_booking_bot.cli sources soccerdata --provider FBref --league "ENG-Premier League" --season 2026-27 --dataset schedule
+```
+
+OpenFootball provides community-maintained fixture candidates, but times have no guaranteed timezone and coverage may be incomplete; verify every match and kickoff with an official or reputable current source. For Nigeria, the latest file in OpenFootball's Nigeria directory may be from a completed season, so it is not a current NPFL schedule. SoccerData scrapes third-party websites; league coverage, fields, and scraper availability vary. StatsBomb Open Data is a selected historical archive, not live lineups or complete coverage; published analysis derived from it must credit StatsBomb and include the logo required by its terms. The prediction dataset contains settled 1X2 probabilities, not future picks or odds, and is licensed CC BY 4.0; derived calibration summaries retain attribution. These repositories do not supply SportyBet prices, comments, confirmed current lineups, or every market.
+
+See [the source integration guide](docs/source-integrations.md) for roles, commands, caveats, and citations. Use `/start` to research current fixtures and markets; source snapshots still require current source checks before they can support a pick.
+
 ## Generate slips in Codex
 
 In this Codex project, invoke **`/start`** to research today's football fixtures and generate qualifying slips. The shortcut uses the project football research skill, saves `work/todays-feed.json`, runs the CLI, and returns slips with source links and the reference-odds caveat. You can also select `start` from Codex's skill command menu or type `$start`.
@@ -100,7 +123,7 @@ The optional MCP adapter lets an enabled ChatGPT app call the same slip-generati
 
 ## Decisions to resolve
 
-- Define the recurring public-web source set; source availability varies across competitions and markets.
+- Reassess source coverage when an upstream repository changes its data layout or license.
 
 ## Integration note
 
