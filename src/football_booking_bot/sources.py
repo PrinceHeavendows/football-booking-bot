@@ -421,7 +421,8 @@ def soccerdata_extract(
         import soccerdata as sd  # type: ignore[import-not-found]
     except ImportError as exc:
         raise SourceError(
-            "The optional soccerdata package is not installed. Install it with: python -m pip install -e .[research]"
+            "The optional soccerdata package is not installed. Install with `python -m pip install -e .[research]` "
+            "in an interpreter supported by SoccerData; current upstream metadata requires Python <3.15."
         ) from exc
 
     reader_class = getattr(sd, provider, None)

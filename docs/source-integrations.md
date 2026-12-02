@@ -18,7 +18,7 @@ The repository describes its data as public-domain/CC0. The `football.json` file
 
 Repository: [probberechts/soccerdata](https://github.com/probberechts/soccerdata)
 
-Install the optional extra and request an available provider table:
+Install the optional extra with Python 3.14 or earlier, then request an available provider table. The current upstream package metadata declares `requires-python >=3.10,<3.15`, so this adapter cannot be run in the repository's Python 3.15.2 environment until SoccerData ships Python 3.15 support.
 
 ```powershell
 python -m pip install -e .[research]
@@ -29,7 +29,7 @@ python -m football_booking_bot.cli sources soccerdata --provider FBref --league 
 
 Provider class names and season codes depend on the installed SoccerData version. Use `--provider` for an installed reader, and check that reader's supported leagues and methods. Only schedule, team-season, and player-season tables are exposed by this adapter. The scraper may fail or return no rows when a site changes, blocks requests, or does not cover the chosen league. Follow the upstream site's terms and scrape limits. These data can inform historical form and tactical analysis, but do not confirm today's XI or produce market probabilities.
 
-See [SoccerData's source and API docs](https://github.com/probberechts/soccerdata/tree/master/docs).
+See [SoccerData's source and API docs](https://github.com/probberechts/soccerdata/tree/master/docs) and its [supported Python range](https://github.com/probberechts/soccerdata/blob/master/pyproject.toml).
 
 ## 3. StatsBomb Open Data historical match summaries
 

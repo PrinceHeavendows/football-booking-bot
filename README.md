@@ -83,6 +83,8 @@ python -m pip install -e .[research]
 python -m football_booking_bot.cli sources soccerdata --provider FBref --league "ENG-Premier League" --season 2627 --dataset schedule
 ```
 
+SoccerData's current package metadata requires Python earlier than 3.15. Use Python 3.14 or earlier for that optional adapter; the other project commands do not require it.
+
 OpenFootball provides community-maintained fixture candidates, but times have no guaranteed timezone and coverage may be incomplete; verify every match and kickoff with an official or reputable current source. For Nigeria, the latest file in OpenFootball's Nigeria directory may be from a completed season, so it is not a current NPFL schedule. SoccerData scrapes third-party websites; league coverage, fields, and scraper availability vary. StatsBomb Open Data is a selected historical archive, not live lineups or complete coverage; published analysis derived from it must credit StatsBomb and include the logo required by its terms. The prediction dataset contains settled 1X2 probabilities, not future picks or odds, and is licensed CC BY 4.0; derived calibration summaries retain attribution. These repositories do not supply SportyBet prices, comments, confirmed current lineups, or every market.
 
 See [the source integration guide](docs/source-integrations.md) for roles, commands, caveats, and citations. Use `/start` to research current fixtures and markets; source snapshots still require current source checks before they can support a pick.
