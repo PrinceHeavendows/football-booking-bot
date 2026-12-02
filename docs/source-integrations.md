@@ -10,11 +10,27 @@ Repository: [openfootball/football.json](https://github.com/openfootball/footbal
 python -m football_booking_bot.cli sources fixtures --date 2026-12-02 --output work/fixture-candidates.json
 ```
 
-The command lists JSON data files for the requested season, fetches fixture records on that date, and writes a candidate list. It preserves the published time string but deliberately sets `timezone` to `null`. The output is not a normalized slip feed: verify every fixture, event status, and kickoff timezone using an official league or club source before considering it. The dataset contains no odds, lineups, player statistics, or market outcomes. Coverage depends on upstream volunteer updates; the repo's Nigeria data may not contain the current NPFL season.
+The OpenFootball component of the merged command lists JSON data files for the requested season, fetches fixture records on that date, and adds them to the candidate list. It preserves the published time string but deliberately sets `timezone` to `null`. The output is not a normalized slip feed: verify every fixture, event status, and kickoff timezone using an official league or club source before considering it. The dataset contains no odds, lineups, player statistics, or market outcomes. Coverage depends on upstream volunteer updates; the repo's Nigeria data may not contain the current NPFL season.
 
 The repository describes its data as public-domain/CC0. The `football.json` files are generated from upstream Football.TXT repositories; see [the project README](https://github.com/openfootball/football.json#readme) and [OpenFootball help](https://github.com/openfootball/help) for how coverage and updates work.
 
-## 2. SoccerData statistics and schedules
+## 2. open-matchday broad fixture candidates
+
+Repository: [oladeeayo/open-matchday](https://github.com/oladeeayo/open-matchday)
+
+The fixture command also reads the repository's season CSVs and merges those candidates with OpenFootball by date and normalized home/away team names. Its [competition index](https://github.com/oladeeayo/open-matchday/blob/master/LEAGUE_INDEX.md) currently lists about 75 competitions, widening fixture discovery beyond prominent leagues. The adapter reads each listed `fixtures_YYZZ.csv` file, keeps candidates for the requested date, preserves the published time string, and leaves timezone unset. The result is still a discovery list: verify the event, date, competition, kickoff, and timezone independently before researching a market.
+
+The repo's [disclaimer](https://github.com/oladeeayo/open-matchday/blob/master/DISCLAIMER.md) limits use to informational, non-commercial use with attribution and says upstream terms also apply. Attribute the source whenever derived fixture data are published. Its fixtures contain no lineups, odds, player statistics, comments, or probabilities, and the 75-competition index is not exhaustive worldwide.
+
+The merged command is:
+
+```powershell
+python -m football_booking_bot.cli sources fixtures --date 2026-12-02 --output work/fixture-candidates.json
+```
+
+The output includes each source's candidate count and license notice. A same-day match found by either feed remains unverified. If a source is unavailable, the other source is still used and the error is recorded.
+
+## 3. SoccerData statistics and schedules
 
 Repository: [probberechts/soccerdata](https://github.com/probberechts/soccerdata)
 
@@ -31,7 +47,7 @@ Provider class names and season codes depend on the installed SoccerData version
 
 See [SoccerData's source and API docs](https://github.com/probberechts/soccerdata/tree/master/docs) and its [supported Python range](https://github.com/probberechts/soccerdata/blob/master/pyproject.toml).
 
-## 3. StatsBomb Open Data historical match summaries
+## 4. StatsBomb Open Data historical match summaries
 
 Repository: [hudl/open-data](https://github.com/hudl/open-data)
 
@@ -46,7 +62,7 @@ The adapter summarizes an archived match record, lineup roster/starters where ma
 
 StatsBomb's [Open Data terms](https://github.com/hudl/open-data#terms--conditions) require crediting StatsBomb and using its logo when derived analysis is published, shared, or distributed. Therefore, do not copy a StatsBomb-derived analysis into public slips or GitHub summaries unless the required credit and logo accompany it.
 
-## 4. Settled-prediction calibration benchmark
+## 5. Settled-prediction calibration benchmark
 
 Repository: [serayd61/football-predictions-open-data](https://github.com/serayd61/football-predictions-open-data)
 
@@ -60,6 +76,6 @@ The dataset is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The ge
 
 ## Daily use
 
-`/start` remains the current research workflow. Use OpenFootball as a candidate list where available; verify the date, competition, event, and timezone against current sources. Use SoccerData tables only for covered competitions and check their freshness. StatsBomb is a historical source and should not be treated as live evidence. The calibration benchmark can inform how cautiously to interpret probabilities, but never turns evidence-support scores into winning chances. Keep exact-market public odds, lineups, comments, and source timestamps in the normalized feed. The manual SportyBet check still determines whether a market and price are available there.
+`/start` remains the current research workflow. Use both fixture feeds as a broad discovery list and verify date, competition, event, and timezone against current sources. Search all source-supported market families except match-result/winner markets such as 1X2, double chance, draw-no-bet, and result handicaps. For every assessed outcome, store a probability from a named source or documented calculation with its own URL and timestamp; display it as a percentage and choose the highest-probability qualified non-result market per fixture. Use SoccerData tables only for covered competitions and check freshness. StatsBomb is a historical source and should not be treated as live evidence. The calibration benchmark can inform how cautiously to interpret probabilities, but never turns evidence-support scores into winning chances. Keep exact-market public odds, lineups, comments, and source timestamps in the normalized feed. The manual SportyBet check still determines whether a market and price are available there.
 
 The previous slip review produced a separate, anonymized summary in [strategy lessons](strategy-lessons.md). Raw match-by-match notes remain local in `work/strategy_reviews/`.

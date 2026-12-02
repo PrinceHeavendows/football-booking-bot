@@ -67,7 +67,7 @@
     "specifier_identifies_market_line": true
   },
   "slip_composition": {
-    "method": "rank_by_estimated_probability_desc_then_evidence_support_then_pack_disjoint_event_market_specifier_selections",
+    "method": "select_highest_probability_qualified_non_result_market_per_fixture_then_rank_by_probability_desc_evidence_support_odds_and_pack_disjoint_slips",
     "emit_every_generated_bundle_meeting_minimum_odds": true,
     "maximum_slips": null,
     "maximum_combined_odds": null

@@ -83,6 +83,10 @@ _RESULT_MARKET_IDS = {
     "1x2",
     "match_result",
     "match_result_1x2",
+    "result_1x2",
+    "full_time_1x2",
+    "ft_1x2",
+    "1x2_full_time",
     "match_odds",
     "full_time_result",
     "fulltime_result",
@@ -97,6 +101,8 @@ _RESULT_MARKET_IDS = {
     "draw_no_bet",
     "asian_handicap",
     "handicap_match_result",
+    "three_way_result",
+    "three_way_handicap",
 }
 _RESULT_MARKET_PHRASES = (
     "match result",
@@ -151,7 +157,9 @@ def is_match_result_market(market: Market) -> bool:
     searchable = re.sub(r"[_/]+", " ", searchable)
     searchable = re.sub(r"\s+", " ", searchable).strip()
 
-    if normalized_id in _RESULT_MARKET_IDS:
+    if normalized_id in _RESULT_MARKET_IDS or normalized_id.startswith(
+        ("match_winner_", "match_result_", "moneyline_", "handicap_result_")
+    ):
         return True
     if any(phrase in searchable for phrase in _RESULT_MARKET_PHRASES):
         return True
