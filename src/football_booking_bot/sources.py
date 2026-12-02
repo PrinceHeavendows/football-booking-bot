@@ -18,7 +18,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 OPENFOOTBALL_API = "https://api.github.com/repos/openfootball/football.json/git/trees/master?recursive=1"
@@ -33,7 +33,12 @@ class SourceError(RuntimeError):
 
 
 def today_lagos() -> date:
-    return datetime.now(ZoneInfo("Africa/Lagos")).date()
+    try:
+        return datetime.now(ZoneInfo("Africa/Lagos")).date()
+    except ZoneInfoNotFoundError:
+        # Lagos has observed UTC+01:00 year-round; keep the CLI usable on
+        # minimal Windows Python installations without the tzdata package.
+        return datetime.now(timezone(timedelta(hours=1))).date()
 
 
 def default_season(for_date: date) -> str:

@@ -4,7 +4,7 @@ Use this workflow when generating slips from current public web sources in Codex
 
 ## Research sequence
 
-1. Find upcoming fixtures across available competitions. Confirm event identity, competition, kickoff time, and timezone from official competition/club pages or reputable fixture services.
+1. Use the optional [public source adapters](source-integrations.md) as discovery and historical-data support. An OpenFootball fixture candidate is not confirmed; verify event identity, competition, kickoff time, and timezone from official competition/club pages or reputable fixture services.
 2. Find official or projected starting lineups. Prefer confirmed XIs. If not yet published, use the most likely projected XI only when confidence is at least 0.60, clearly label it as predicted, and reduce lineup-fit evidence by that confidence. Omit unavailable or lower-confidence lineups.
 3. Review player competitive appearances over the last 10 appearances, coach results over the last 10 matches in the current spell, and tactical patterns over the last 20 matches. Note role fit, player combinations, injuries, rotation, rest, and opponent style.
 4. Search official press conferences and recent public comments from the last 30 days. Prefer club/coach/player statements and named reputable reporters. Record publication time, retrieval time, source URL, trust level, and a concise summary.
@@ -13,6 +13,8 @@ Use this workflow when generating slips from current public web sources in Codex
 7. Use public reference odds only when a source publishes prices for the exact fixture and market. Record the odds URL and retrieval time, and use prices retrieved within the last 3 hours. Do not invent missing or stale odds; the 50.0 combined-odds threshold cannot be evaluated without them.
 8. Add one source-backed `assessment` per candidate outcome. The evidence score is support quality, not win probability. Keep public sources in the output so the user can inspect each basis.
 9. Save the feed, run the CLI, and return all generated distinct slips with citations and lineup status. The user checks market availability and the final price manually on SportyBet.
+
+The project can also produce a local calibration benchmark from a public, settled 1X2 predictions dataset. It is useful for understanding calibration methods, not for predicting a different competition, market, or model. Read any available benchmark separately from this project's own pre-match forecast record. For current post-match process lessons, consult the anonymized [public lessons summary](strategy-lessons.md); the match-level source review remains private.
 
 ## Feed fields
 
