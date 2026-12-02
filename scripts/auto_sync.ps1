@@ -44,7 +44,7 @@ function Invoke-Git([string[]]$Arguments, [switch]$AllowFailure) {
     if ($exitCode -ne 0 -and -not $AllowFailure) {
         throw "git $($Arguments -join ' ') failed ($exitCode): $($result -join ' ')"
     }
-    return ,$result
+    return $result
 }
 
 function Convert-ToRepoPath([string]$Path) {
