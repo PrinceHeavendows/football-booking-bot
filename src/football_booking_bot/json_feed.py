@@ -51,6 +51,20 @@ def parse_feed(
                             if outcome.get("odds_retrieved_at")
                             else None
                         ),
+                        estimated_probability=(
+                            Decimal(str(outcome["estimated_probability"]))
+                            if outcome.get("estimated_probability") is not None
+                            else None
+                        ),
+                        probability_method=outcome.get("probability_method"),
+                        probability_source_url=outcome.get(
+                            "probability_source_url"
+                        ),
+                        probability_retrieved_at=(
+                            _datetime(outcome["probability_retrieved_at"])
+                            if outcome.get("probability_retrieved_at")
+                            else None
+                        ),
                     )
                     for outcome in market.get("outcomes", [])
                 ),

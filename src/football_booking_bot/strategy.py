@@ -29,9 +29,10 @@ class EvidenceDrivenStrategy:
 
     The analyzer is responsible for producing source-backed evidence scores and
     considering tactical, psychological, statistical, and comment signals.
-    Candidates are consumed in evidence-score order. Each exact match + market
-    line can appear at most once across this generated batch. The strategy has
-    no market whitelist; it evaluates every assessed market in the feed.
+    Candidates are consumed in estimated-probability order, with evidence
+    support as the tie-breaker. Match-result markets are rejected by the slip
+    validator; other assessed market families are eligible without a whitelist.
+    Each exact match + market line can appear at most once across the batch.
     """
 
     def __init__(
@@ -46,7 +47,7 @@ class EvidenceDrivenStrategy:
         self, fixtures: Sequence[Fixture]
     ) -> Sequence[Sequence[SelectionRef]]:
         by_id = {fixture.id: fixture for fixture in fixtures}
-        eligible: list[tuple[Decimal, Decimal, SelectionRef]] = []
+        eligible: list[tuple[Decimal, Decimal, Decimal, SelectionRef]] = []
 
         for assessment in self.analyzer.assess(fixtures):
             fixture = by_id.get(assessment.selection.event_id)
@@ -58,15 +59,21 @@ class EvidenceDrivenStrategy:
                 single = build_slip(fixtures, (assessment.selection,))
             except InvalidSelection:
                 continue
+            probability = single.legs[0].outcome.estimated_probability
+            if probability is None:
+                continue
             eligible.append(
                 (
-                    assessment.evidence.support_score_for(fixture.lineup_confidence),
+                    probability,
+                    assessment.evidence.support_score_for(
+                        fixture.lineup_confidence
+                    ),
                     single.legs[0].outcome.odds,
                     assessment.selection,
                 )
             )
 
-        eligible.sort(key=lambda row: (row[0], row[1]), reverse=True)
+        eligible.sort(key=lambda row: (row[0], row[1], row[2]), reverse=True)
 
         candidates: list[tuple[SelectionRef, ...]] = []
         pending: list[SelectionRef] = []
@@ -74,7 +81,7 @@ class EvidenceDrivenStrategy:
         used_markets: set[tuple[str, str, str]] = set()
         combined_odds = Decimal("1")
 
-        for _support_score, odds, selection in eligible:
+        for _probability, _support_score, odds, selection in eligible:
             key = market_key(
                 selection.event_id, selection.market_id, selection.specifier
             )

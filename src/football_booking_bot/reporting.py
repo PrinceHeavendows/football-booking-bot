@@ -55,6 +55,27 @@ def report_slip(slip: BetSlip, slip_id: str, assessment_by_key: dict) -> dict[st
                 "specifier": leg.market.specifier,
                 "outcome_id": leg.outcome.id,
                 "outcome": leg.outcome.name,
+                "estimated_probability": (
+                    str(leg.outcome.estimated_probability)
+                    if leg.outcome.estimated_probability is not None
+                    else None
+                ),
+                "estimated_probability_percent": (
+                    str(
+                        (leg.outcome.estimated_probability * 100).quantize(
+                            Decimal("0.1")
+                        )
+                    )
+                    if leg.outcome.estimated_probability is not None
+                    else None
+                ),
+                "probability_method": leg.outcome.probability_method,
+                "probability_source_url": leg.outcome.probability_source_url,
+                "probability_retrieved_at": (
+                    leg.outcome.probability_retrieved_at.isoformat()
+                    if leg.outcome.probability_retrieved_at
+                    else None
+                ),
                 "reference_odds": str(leg.outcome.odds),
                 "odds_source_url": leg.outcome.odds_source_url,
                 "odds_retrieved_at": (
@@ -105,6 +126,18 @@ def slip_from_report(slip_data: dict[str, Any]) -> BetSlip:
             odds_retrieved_at=(
                 datetime.fromisoformat(item["odds_retrieved_at"])
                 if item.get("odds_retrieved_at")
+                else None
+            ),
+            estimated_probability=(
+                Decimal(item["estimated_probability"])
+                if item.get("estimated_probability") is not None
+                else None
+            ),
+            probability_method=item.get("probability_method"),
+            probability_source_url=item.get("probability_source_url"),
+            probability_retrieved_at=(
+                datetime.fromisoformat(item["probability_retrieved_at"])
+                if item.get("probability_retrieved_at")
                 else None
             ),
         )

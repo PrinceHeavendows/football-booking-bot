@@ -4,7 +4,14 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Sequence
 
-from .models import BetSlip, Fixture, SelectionRef, SlipLeg, market_key
+from .models import (
+    BetSlip,
+    Fixture,
+    SelectionRef,
+    SlipLeg,
+    is_match_result_market,
+    market_key,
+)
 
 
 class InvalidSelection(ValueError):
@@ -47,6 +54,10 @@ def build_slip(
         )
         if market is None or not market.active:
             raise InvalidSelection(f"Market is unavailable: {selection.market_id}")
+        if is_match_result_market(market):
+            raise InvalidSelection(
+                f"Match result markets are excluded: {selection.market_id}"
+            )
 
         outcome = next(
             (item for item in market.outcomes if item.id == selection.outcome_id),
@@ -54,6 +65,10 @@ def build_slip(
         )
         if outcome is None or not outcome.active or outcome.odds <= 1:
             raise InvalidSelection(f"Outcome is unavailable: {selection.outcome_id}")
+        if outcome.estimated_probability is None:
+            raise InvalidSelection(
+                f"Outcome lacks a source-backed probability: {selection.outcome_id}"
+            )
         if outcome.odds_source_url is None or outcome.odds_retrieved_at is None:
             raise InvalidSelection(
                 f"Public reference odds lack a source or timestamp: {selection.outcome_id}"
@@ -86,6 +101,9 @@ def format_for_sportybet(slip: BetSlip) -> str:
                 f"   Lineup: {leg.fixture.lineup_status.value} ({leg.fixture.lineup_confidence:.0%} confidence)",
                 f"   Market: {leg.market.name}",
                 f"   Selection: {leg.outcome.name}",
+                f"   Estimated probability: {leg.outcome.estimated_probability:.1%}",
+                f"   Probability method: {leg.outcome.probability_method}",
+                f"   Probability source: {leg.outcome.probability_source_url}",
                 f"   Public reference odds (confirm on SportyBet): {leg.outcome.odds}",
                 f"   Odds source: {leg.outcome.odds_source_url or 'not supplied'}",
                 "",

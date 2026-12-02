@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
+import re
 
 
 def market_key(
@@ -27,6 +28,10 @@ class Outcome:
     active: bool = True
     odds_source_url: str | None = None
     odds_retrieved_at: datetime | None = None
+    estimated_probability: Decimal | None = None
+    probability_method: str | None = None
+    probability_source_url: str | None = None
+    probability_retrieved_at: datetime | None = None
 
     def __post_init__(self) -> None:
         if (self.odds_source_url is None) != (self.odds_retrieved_at is None):
@@ -36,6 +41,33 @@ class Outcome:
             or self.odds_retrieved_at.utcoffset() is None
         ):
             raise ValueError("Odds retrieval time must include a timezone.")
+        if self.estimated_probability is not None:
+            if not Decimal("0") <= self.estimated_probability <= Decimal("1"):
+                raise ValueError("estimated_probability must be between 0 and 1.")
+            if not self.probability_method or not self.probability_source_url:
+                raise ValueError(
+                    "An estimated probability requires its method and source URL."
+                )
+            if self.probability_retrieved_at is None:
+                raise ValueError(
+                    "An estimated probability requires a retrieval timestamp."
+                )
+        elif any(
+            value is not None
+            for value in (
+                self.probability_method,
+                self.probability_source_url,
+                self.probability_retrieved_at,
+            )
+        ):
+            raise ValueError(
+                "Probability method, source, and time require an estimated_probability."
+            )
+        if self.probability_retrieved_at is not None and (
+            self.probability_retrieved_at.tzinfo is None
+            or self.probability_retrieved_at.utcoffset() is None
+        ):
+            raise ValueError("Probability retrieval time must include a timezone.")
 
 
 @dataclass(frozen=True)
@@ -45,6 +77,67 @@ class Market:
     specifier: str | None
     outcomes: tuple[Outcome, ...]
     active: bool = True
+
+
+_RESULT_MARKET_IDS = {
+    "1x2",
+    "match_result",
+    "match_result_1x2",
+    "match_odds",
+    "full_time_result",
+    "fulltime_result",
+    "match_winner",
+    "winning_team",
+    "double_chance",
+    "draw_no_bet",
+    "asian_handicap",
+    "handicap_match_result",
+}
+_RESULT_MARKET_PHRASES = (
+    "match result",
+    "match odds",
+    "full time result",
+    "full-time result",
+    "match winner",
+    "winning team",
+    "double chance",
+    "draw no bet",
+    "asian handicap",
+    "three-way handicap",
+    "3-way result",
+    "1x2",
+)
+
+
+def is_match_result_market(market: Market) -> bool:
+    """Return whether a market asks which team wins, draws, or loses.
+
+    Other families remain eligible, including totals, both-teams-to-score,
+    team totals, corners, cards, player props, and other source-supported lines.
+    """
+    normalized_id = re.sub(r"[^a-z0-9]+", "_", market.id.casefold()).strip("_")
+    searchable = f"{market.id} {market.name}".casefold()
+    searchable = re.sub(r"[_/]+", " ", searchable)
+    searchable = re.sub(r"\s+", " ", searchable).strip()
+
+    if normalized_id in _RESULT_MARKET_IDS:
+        return True
+    if any(phrase in searchable for phrase in _RESULT_MARKET_PHRASES):
+        return True
+
+    outcome_ids = {
+        re.sub(r"[^a-z0-9]+", "_", outcome.id.casefold()).strip("_")
+        for outcome in market.outcomes
+    }
+    outcome_names = {outcome.name.casefold().strip() for outcome in market.outcomes}
+    has_draw = "draw" in outcome_ids or "draw" in outcome_names
+    has_home = bool(outcome_ids & {"home", "home_win", "1"}) or bool(
+        outcome_names & {"home", "home win", "1"}
+    )
+    has_away = bool(outcome_ids & {"away", "away_win", "2"}) or bool(
+        outcome_names & {"away", "away win", "2"}
+    )
+    return has_home and has_draw and has_away
 
 
 @dataclass(frozen=True)
