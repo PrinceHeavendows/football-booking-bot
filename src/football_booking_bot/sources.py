@@ -1,7 +1,8 @@
 """Adapters for public football research repositories.
 
 These sources enrich research and calibration; none is an odds feed or a
-substitute for checking an upcoming fixture, market, lineup, and kickoff time.
+substitute for checking an upcoming fixture, market, current-season squad depth,
+and kickoff time.
 """
 
 from __future__ import annotations

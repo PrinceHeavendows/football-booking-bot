@@ -17,7 +17,7 @@ class SelectionAssessment:
 
 
 class EvidenceAnalyzer(Protocol):
-    """Supply source-backed assessments from stats, lineups, and reporting."""
+    """Supply source-backed assessments from squad-depth, stats, and reporting."""
 
     def assess(
         self, fixtures: Sequence[Fixture]
