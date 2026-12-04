@@ -7,7 +7,7 @@ from enum import StrEnum
 
 
 EVIDENCE_WEIGHTS = {
-    "lineup_and_role_fit": Decimal("0.30"),
+    "squad_depth_and_role_fit": Decimal("0.30"),
     "recent_performance": Decimal("0.25"),
     "coach_tactics_and_opponent_fit": Decimal("0.20"),
     "injuries_rest_and_context": Decimal("0.15"),
@@ -52,7 +52,7 @@ class EvidenceSource:
 
 @dataclass(frozen=True)
 class EvidenceProfile:
-    lineup_and_role_fit: Decimal
+    squad_depth_and_role_fit: Decimal
     recent_performance: Decimal
     coach_tactics_and_opponent_fit: Decimal
     injuries_rest_and_context: Decimal
@@ -90,11 +90,15 @@ class EvidenceProfile:
     def support_score(self) -> Decimal:
         return self.support_score_for(Decimal("1"))
 
-    def support_score_for(self, lineup_confidence: Decimal) -> Decimal:
+    def support_score_for(self, squad_depth_confidence: Decimal) -> Decimal:
         score = sum(
             getattr(self, category)
             * weight
-            * (lineup_confidence if category == "lineup_and_role_fit" else 1)
+            * (
+                squad_depth_confidence
+                if category == "squad_depth_and_role_fit"
+                else 1
+            )
             for category, weight in EVIDENCE_WEIGHTS.items()
         )
         return score.quantize(Decimal("0.1"))
@@ -103,11 +107,14 @@ class EvidenceProfile:
     def qualifies(self) -> bool:
         return self.qualifies_for(Decimal("1"))
 
-    def qualifies_for(self, lineup_confidence: Decimal) -> bool:
+    def qualifies_for(self, squad_depth_confidence: Decimal) -> bool:
         if self.integrity_risk in {
             IntegrityRisk.CREDIBLE_REPORT,
             IntegrityRisk.OFFICIAL_INVESTIGATION,
             IntegrityRisk.OFFICIAL_FINDING,
         }:
             return False
-        return self.support_score_for(lineup_confidence) >= MINIMUM_EVIDENCE_SCORE
+        return (
+            self.support_score_for(squad_depth_confidence)
+            >= MINIMUM_EVIDENCE_SCORE
+        )

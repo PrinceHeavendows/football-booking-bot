@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .evidence import EvidenceProfile, EvidenceSource, IntegrityRisk
-from .models import Fixture, LineupStatus, Market, Outcome, SelectionRef
+from .models import Fixture, Market, Outcome, SelectionRef, SquadDepthStatus
 from .strategy import SelectionAssessment
 
 
@@ -78,21 +78,12 @@ def parse_feed(
                 home_team=item["home_team"],
                 away_team=item["away_team"],
                 starts_at=_datetime(item["starts_at"]),
-                lineup_status=LineupStatus(
-                    item.get(
-                        "lineup_status",
-                        "confirmed" if item.get("lineup_confirmed") else "unavailable",
-                    )
+                squad_depth_status=SquadDepthStatus(
+                    item.get("squad_depth", {}).get("status", "unavailable")
                 ),
-                lineup_confidence=Decimal(
-                    str(
-                        item.get(
-                            "lineup_confidence",
-                            1 if item.get("lineup_confirmed") else 0.65
-                            if item.get("lineup_status") == "predicted"
-                            else 0,
-                        )
-                    )
+                squad_depth_season=item.get("squad_depth", {}).get("season"),
+                squad_depth_confidence=Decimal(
+                    str(item.get("squad_depth", {}).get("confidence", 0))
                 ),
                 active=item.get("active", True),
                 markets=markets,
@@ -121,7 +112,9 @@ def parse_feed(
             for source in evidence_item.get("sources", [])
         )
         evidence = EvidenceProfile(
-            lineup_and_role_fit=Decimal(str(evidence_item["lineup_and_role_fit"])),
+            squad_depth_and_role_fit=Decimal(
+                str(evidence_item["squad_depth_and_role_fit"])
+            ),
             recent_performance=Decimal(str(evidence_item["recent_performance"])),
             coach_tactics_and_opponent_fit=Decimal(
                 str(evidence_item["coach_tactics_and_opponent_fit"])

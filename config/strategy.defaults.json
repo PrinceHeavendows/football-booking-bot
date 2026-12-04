@@ -31,12 +31,13 @@
     "tactical_philosophy_matches": 20,
     "public_comments_days": 30
   },
-  "lineups": {
-    "accepted_statuses": ["confirmed", "predicted"],
-    "minimum_predicted_confidence": 0.6,
-    "prefer_confirmed": true,
-    "skip_if_unavailable": true,
-    "reduce_lineup_evidence_weight_by_confidence": true
+  "squad_depth": {
+    "required_status": "current_season",
+    "season_label_required": true,
+    "minimum_confidence": 0.6,
+    "assess_current_roster_and_role_coverage": true,
+    "include_current_availability_and_rotation_options": true,
+    "reduce_squad_depth_evidence_weight_by_confidence": true
   },
   "qualifying": {
     "minimum_combined_decimal_odds": 50,
@@ -48,7 +49,7 @@
     "minimum_evidence_support_score": 70,
     "score_is_win_probability": false,
     "evidence_weights": {
-      "lineup_and_role_fit": 0.30,
+      "squad_depth_and_role_fit": 0.30,
       "recent_performance": 0.25,
       "coach_tactics_and_opponent_fit": 0.20,
       "injuries_rest_and_match_context": 0.15,

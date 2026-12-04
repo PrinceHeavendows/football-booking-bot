@@ -14,9 +14,8 @@ def market_key(
     return (event_id, market_id, specifier or "")
 
 
-class LineupStatus(StrEnum):
-    CONFIRMED = "confirmed"
-    PREDICTED = "predicted"
+class SquadDepthStatus(StrEnum):
+    CURRENT_SEASON = "current_season"
     UNAVAILABLE = "unavailable"
 
 
@@ -207,14 +206,19 @@ class Fixture:
     starts_at: datetime
     markets: tuple[Market, ...]
     active: bool = True
-    lineup_status: LineupStatus = LineupStatus.UNAVAILABLE
-    lineup_confidence: Decimal = Decimal("0")
+    squad_depth_status: SquadDepthStatus = SquadDepthStatus.UNAVAILABLE
+    squad_depth_season: str | None = None
+    squad_depth_confidence: Decimal = Decimal("0")
 
     def __post_init__(self) -> None:
-        if self.lineup_confidence < 0 or self.lineup_confidence > 1:
-            raise ValueError("lineup_confidence must be between 0 and 1.")
-        if self.lineup_status == LineupStatus.CONFIRMED and self.lineup_confidence == 0:
-            object.__setattr__(self, "lineup_confidence", Decimal("1"))
+        if self.squad_depth_confidence < 0 or self.squad_depth_confidence > 1:
+            raise ValueError("squad_depth_confidence must be between 0 and 1.")
+        if self.squad_depth_status == SquadDepthStatus.CURRENT_SEASON and not (
+            self.squad_depth_season and self.squad_depth_season.strip()
+        ):
+            raise ValueError(
+                "Current-season squad depth requires an explicit season label."
+            )
 
 
 @dataclass(frozen=True)

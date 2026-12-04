@@ -110,7 +110,9 @@ def format_for_sportybet(slip: BetSlip) -> str:
             [
                 f"{index}. {leg.fixture.competition}: {leg.fixture.home_team} v {leg.fixture.away_team}",
                 f"   Kickoff: {kickoff}",
-                f"   Lineup: {leg.fixture.lineup_status.value} ({leg.fixture.lineup_confidence:.0%} confidence)",
+                "   Current-season squad depth: "
+                f"{leg.fixture.squad_depth_season or 'unavailable'} "
+                f"({leg.fixture.squad_depth_confidence:.0%} confidence)",
                 f"   Market: {leg.market.name}",
                 f"   Selection: {leg.outcome.name}",
                 f"   Estimated probability: {leg.outcome.estimated_probability:.1%}",

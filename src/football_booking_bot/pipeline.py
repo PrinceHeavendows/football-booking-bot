@@ -5,12 +5,12 @@ from datetime import datetime, timezone
 from dataclasses import replace
 
 from .booking_history import BookingHistory
-from .models import BetSlip, LineupStatus, market_key
+from .models import BetSlip, SquadDepthStatus, market_key
 from .ports import FixtureProvider, Strategy
 from .slips import build_slip, format_for_sportybet
 
 MINIMUM_COMBINED_ODDS = Decimal("50")
-MINIMUM_PREDICTED_LINEUP_CONFIDENCE = Decimal("0.60")
+MINIMUM_SQUAD_DEPTH_CONFIDENCE = Decimal("0.60")
 
 
 class SlipPipeline:
@@ -30,14 +30,9 @@ class SlipPipeline:
             fixture
             for fixture in self.fixture_provider.upcoming_fixtures()
             if fixture.active
-            and (
-                fixture.lineup_status == LineupStatus.CONFIRMED
-                or (
-                    fixture.lineup_status == LineupStatus.PREDICTED
-                    and fixture.lineup_confidence
-                    >= MINIMUM_PREDICTED_LINEUP_CONFIDENCE
-                )
-            )
+            and fixture.squad_depth_status == SquadDepthStatus.CURRENT_SEASON
+            and fixture.squad_depth_season
+            and fixture.squad_depth_confidence >= MINIMUM_SQUAD_DEPTH_CONFIDENCE
             and fixture.starts_at.tzinfo is not None
             and fixture.starts_at > now
         )

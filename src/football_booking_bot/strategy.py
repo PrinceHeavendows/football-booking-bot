@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Protocol, Sequence
 
 from .evidence import EvidenceProfile
-from .models import Fixture, LineupStatus, SelectionRef, market_key
+from .models import Fixture, SelectionRef, SquadDepthStatus, market_key
 from .slips import InvalidSelection, build_slip
 
 
@@ -28,7 +28,8 @@ class EvidenceDrivenStrategy:
     """Filter weak/risky picks, then form non-overlapping 50+ slips.
 
     The analyzer is responsible for producing source-backed evidence scores and
-    considering tactical, psychological, statistical, and comment signals.
+    considering current-season squad depth, tactical, psychological,
+    statistical, and comment signals.
     For each fixture, the highest-probability qualifying non-result market is
     selected, with evidence support and odds as tie-breakers. Those selections
     are then consumed in probability order to form slips. Each fixture can
@@ -51,9 +52,15 @@ class EvidenceDrivenStrategy:
 
         for assessment in self.analyzer.assess(fixtures):
             fixture = by_id.get(assessment.selection.event_id)
-            if fixture is None or fixture.lineup_status == LineupStatus.UNAVAILABLE:
+            if (
+                fixture is None
+                or fixture.squad_depth_status != SquadDepthStatus.CURRENT_SEASON
+                or not fixture.squad_depth_season
+            ):
                 continue
-            if not assessment.evidence.qualifies_for(fixture.lineup_confidence):
+            if not assessment.evidence.qualifies_for(
+                fixture.squad_depth_confidence
+            ):
                 continue
             try:
                 single = build_slip(fixtures, (assessment.selection,))
@@ -66,7 +73,7 @@ class EvidenceDrivenStrategy:
                 (
                     probability,
                     assessment.evidence.support_score_for(
-                        fixture.lineup_confidence
+                        fixture.squad_depth_confidence
                     ),
                     single.legs[0].outcome.odds,
                     assessment.selection,

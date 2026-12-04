@@ -4,15 +4,15 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from .models import BetSlip, Fixture, LineupStatus, Market, Outcome, SlipLeg
+from .models import BetSlip, Fixture, Market, Outcome, SlipLeg, SquadDepthStatus
 
 
-def evidence_json(evidence: Any, lineup_confidence: Decimal) -> dict[str, Any]:
+def evidence_json(evidence: Any, squad_depth_confidence: Decimal) -> dict[str, Any]:
     return {
-        "support_score": str(evidence.support_score_for(lineup_confidence)),
+        "support_score": str(evidence.support_score_for(squad_depth_confidence)),
         "integrity_risk": evidence.integrity_risk.value,
         "components": {
-            "lineup_and_role_fit": str(evidence.lineup_and_role_fit),
+            "squad_depth_and_role_fit": str(evidence.squad_depth_and_role_fit),
             "recent_performance": str(evidence.recent_performance),
             "coach_tactics_and_opponent_fit": str(
                 evidence.coach_tactics_and_opponent_fit
@@ -48,8 +48,11 @@ def report_slip(slip: BetSlip, slip_id: str, assessment_by_key: dict) -> dict[st
                 "home_team": leg.fixture.home_team,
                 "away_team": leg.fixture.away_team,
                 "kickoff_at": leg.fixture.starts_at.isoformat(),
-                "lineup_status": leg.fixture.lineup_status.value,
-                "lineup_confidence": str(leg.fixture.lineup_confidence),
+                "squad_depth": {
+                    "status": leg.fixture.squad_depth_status.value,
+                    "season": leg.fixture.squad_depth_season,
+                    "confidence": str(leg.fixture.squad_depth_confidence),
+                },
                 "market_id": leg.market.id,
                 "market": leg.market.name,
                 "specifier": leg.market.specifier,
@@ -84,7 +87,7 @@ def report_slip(slip: BetSlip, slip_id: str, assessment_by_key: dict) -> dict[st
                     else None
                 ),
                 "evidence": (
-                    evidence_json(evidence, leg.fixture.lineup_confidence)
+                    evidence_json(evidence, leg.fixture.squad_depth_confidence)
                     if evidence
                     else None
                 ),
@@ -102,6 +105,7 @@ def slip_from_report(slip_data: dict[str, Any]) -> BetSlip:
     """Rebuild the immutable slip object needed for persistent deduplication."""
     legs = []
     for item in slip_data["legs"]:
+        squad_depth = item.get("squad_depth", {})
         fixture = Fixture(
             id=item["event_id"],
             competition=item["competition"],
@@ -109,8 +113,13 @@ def slip_from_report(slip_data: dict[str, Any]) -> BetSlip:
             away_team=item["away_team"],
             starts_at=datetime.fromisoformat(item["kickoff_at"]),
             markets=(),
-            lineup_status=LineupStatus(item["lineup_status"]),
-            lineup_confidence=Decimal(item["lineup_confidence"]),
+            squad_depth_status=SquadDepthStatus(
+                squad_depth.get("status", "unavailable")
+            ),
+            squad_depth_season=squad_depth.get("season"),
+            squad_depth_confidence=Decimal(
+                squad_depth.get("confidence", "0")
+            ),
         )
         market = Market(
             id=item["market_id"],
