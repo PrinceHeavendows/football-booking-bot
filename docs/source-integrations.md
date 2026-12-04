@@ -58,7 +58,7 @@ python -m football_booking_bot.cli sources statsbomb catalog --output work/stats
 python -m football_booking_bot.cli sources statsbomb match --competition-id 43 --season-id 106 --match-id 3869151 --output work/statsbomb-match.json
 ```
 
-The adapter summarizes an archived match record, lineup roster/starters where marked, and shot-event goals and summed StatsBomb xG. The archive covers only selected competitions/seasons and is historical. It cannot establish current player availability, a future lineup, or a current prediction. All summaries remain in `work/`.
+The adapter summarizes an archived match record, historical lineup roster/starters where marked, and shot-event goals and summed StatsBomb xG. The archive covers only selected competitions/seasons and is historical. It cannot establish current-season squad depth, current player availability, or a current prediction. All summaries remain in `work/`.
 
 StatsBomb's [Open Data terms](https://github.com/hudl/open-data#terms--conditions) require crediting StatsBomb and using its logo when derived analysis is published, shared, or distributed. Therefore, do not copy a StatsBomb-derived analysis into public slips or GitHub summaries unless the required credit and logo accompany it.
 

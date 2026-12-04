@@ -196,7 +196,7 @@ def openfootball_candidates(
         "limitations": [
             "This community-maintained dataset may be incomplete or stale.",
             "Published match times do not provide a guaranteed timezone.",
-            "No lineups, odds, or player-level statistics are included.",
+            "No current-season squad-depth evidence, odds, or player-level statistics are included.",
             "Candidates must be checked against official or reputable current sources before research or slip generation.",
         ],
     }
@@ -356,7 +356,7 @@ def open_matchday_candidates(
             "The source tracks a broad but finite set of competitions, not every football competition worldwide.",
             "Published fixtures are unverified candidates; independently check the event and kickoff.",
             "The source publishes dates and times in its own conventions; timezone is intentionally left unknown.",
-            "No lineups, injuries, odds, comments, or market probabilities are included.",
+            "No current-season squad-depth evidence, injuries, odds, comments, or market probabilities are included.",
             "Use is informational and non-commercial; attribute open-matchday and follow each upstream provider's terms.",
         ],
     }
@@ -468,7 +468,7 @@ def fixture_candidates(
             "This is a multi-source discovery list, not a verified fixture feed.",
             "Coverage differs by source and is not exhaustive worldwide.",
             "Times and timezone fields must be confirmed from official or reputable current sources before slip research.",
-            "The sources provide fixtures only; they do not provide current lineups, odds, probabilities, injuries, or comments.",
+        "The sources provide fixtures only; they do not provide current-season squad depth, odds, probabilities, injuries, or comments.",
         ],
     }
 
@@ -587,7 +587,7 @@ def statsbomb_catalog(*, cache_dir: Path = Path("work/source-cache/statsbomb")) 
         "source": "https://github.com/hudl/open-data",
         "attribution": "StatsBomb Open Data. If publishing analysis derived from these data, follow the repository terms, including source credit and the required StatsBomb logo.",
         "competitions": entries,
-        "limitation": "This is a selective historical archive, not a live fixture, lineup, or complete player-statistics service.",
+        "limitation": "This is a selective historical archive, not a live fixture, current-season squad-depth, or complete player-statistics service.",
     }
 
 
@@ -680,7 +680,7 @@ def statsbomb_match_summary(
         "match": match_record,
         "historical_lineup_data": _statsbomb_lineup_summary(lineups),
         "historical_event_summary": _statsbomb_event_summary(events),
-        "not_for_current_lineup_use": True,
+        "not_for_current_squad_depth_use": True,
         "attribution": "If this analysis is published or shared, credit StatsBomb and include the logo required by the StatsBomb Open Data terms.",
     }
 
@@ -748,7 +748,7 @@ def soccerdata_extract(
         "use_limits": [
             "Coverage is provider- and competition-specific; an empty table does not mean a team has no record.",
             "Scraped data may be delayed or change when the upstream site changes.",
-            "Not a lineup-confirmation feed, odds feed, or probability model.",
+            "Not a current-season squad-depth feed, odds feed, or probability model.",
             "Check upstream source terms and rate limits before repeated runs.",
         ],
     }
