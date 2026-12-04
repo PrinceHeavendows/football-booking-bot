@@ -12,7 +12,7 @@ This page is a generalized summary of one reviewed seven-selection slip. It omit
 
 ## Changes to the research process
 
-1. For goal totals, evaluate both teams' scoring and concession rates, chance quality, pace, likely starters, absences, and the opponent's style. If the evidence on both sides cannot be reconciled, leave the market out.
+1. For goal totals, evaluate both teams' scoring and concession rates, chance quality, pace, current-season squad depth across relevant roles, absences, and the opponent's style. If the evidence on both sides cannot be reconciled, leave the market out.
 2. For every candidate, name the strongest counter-signal and show how it changes the view. Omit a selection when a material conflict remains unresolved.
 3. Keep source coverage/evidence quality separate from forecast probability. A strong narrative or high evidence score does not create an edge.
 4. Compare a market-specific probability with the same market's current public price, account for margin where possible, and require an edge that is large enough to survive forecast uncertainty. Skip uncalibrated or borderline cases.

@@ -4,7 +4,7 @@ A Codex project for researching football fixtures and building manual-entry Spor
 
 ## MVP
 
-1. Research upcoming fixtures with confirmed or high-confidence projected lineups, statistics, patterns, and recent comments from public web sources.
+1. Research upcoming fixtures using current-season squad depth, player/team statistics, tactical patterns, and recent comments from public web sources.
 2. Apply the configured strategy to identify eligible selections.
 3. Check that each event is still upcoming and each market/outcome is still available.
 4. Build distinct slips with combined decimal odds of at least 50 and show the evidence behind each selection.
@@ -15,26 +15,26 @@ The first release does not place a stake or create a SportyBet share code progra
 ## Strategy rules confirmed so far
 
 - Require combined decimal odds of at least 50. There is no upper odds cap.
-- Prefer confirmed starting lineups. When they are not published yet, allow the most likely projected lineup at confidence 0.60 or higher, label it as predicted, and weight its lineup evidence by confidence. Skip unavailable or lower-confidence lineups.
+- Require available current-season squad depth. Record the competition season, player role/position coverage, rotation options, and sourced availability data. Require at least 0.60 confidence in this information and weight squad-depth evidence by that confidence. A confirmed or projected starting XI is optional context, not a gate.
 - Do not reuse the same match + exact market line on another slip before kickoff. Market identity includes the source market ID and its line specifier, so Over 1.5 and Over 2.5 are distinct lines; the same line cannot be repeated with a changed outcome or price.
-- Generate every qualifying distinct slip; the number of matches per slip and slips per day is secondary to the lineup's combined tactical and psychological fit.
+- Generate every qualifying distinct slip; the number of matches per slip and slips per day is secondary to the squad's combined tactical and psychological fit.
 - Consider player and coach form, mentality, philosophy, recent statistics, and recent public comments as evidence for predictions.
 - Treat match-fixing allegations as risk signals whose source and status must be recorded, not as established facts.
 - Cover Nigeria and the broadest available competition set. Exclude match-result/winner markets entirely, including 1X2, home/draw/away, moneyline, double chance, draw-no-bet, and handicap-result lines. Search widely across non-result markets: goals and team totals, BTTS, halves, corners, cards, offsides, goalkeeper saves, player props, exact score, time bands, and other markets when their exact line can be verified.
-- Give each assessed outcome a source-backed estimated probability and display it as a percentage. Within each fixture, choose the highest-probability outcome that passes the evidence, lineup, price, freshness, and integrity checks; use evidence support and then odds as tie-breakers.
+- Give each assessed outcome a source-backed estimated probability and display it as a percentage. Within each fixture, choose the highest-probability outcome that passes the evidence, squad-depth, price, freshness, and integrity checks; use evidence support and then odds as tie-breakers.
 - Use public reference odds when available to enforce the 50+ combined-odds threshold; they may differ from SportyBet.
 
 ## Initial strategy defaults
 
 These are configurable operating defaults, not claims about outcome probability:
 
-- Player form: last 10 competitive appearances; for projected lineups, assess likely starters and reduce lineup-fit support according to confidence.
+- Player form: last 10 competitive appearances; assess current-season squad depth across relevant roles and reduce squad-depth support according to source confidence.
 - Coach/team form: last 10 competitive matches under the current coach; use the last 20 for tactical philosophy.
 - Public comments: last 30 days. Prefer official press conferences and named, reputable reporters; retain the source and publication time.
 - Qualification: composite evidence-support score of at least 70/100. This score measures the quality and fit of the evidence, not the chance that a bet wins.
-- Evidence score weights: confirmed lineup and role fit 30%, recent player/team performance 25%, coach tactics and opponent fit 20%, injuries/rest/context 15%, verified recent comments 10%.
+- Evidence score weights: current-season squad depth and role fit 30%, recent player/team performance 25%, coach tactics and opponent fit 20%, injuries/rest/context 15%, verified recent comments 10%.
 - Integrity risk: unverified social posts are recorded as low-confidence warnings; credible reporting pauses the candidate for review; an official investigation or finding excludes the affected event until cleared.
-- If no plausible lineup, public reference odds, or sufficient evidence is available, skip the candidate. Never describe odds as sure.
+- If current-season squad depth, public reference odds, or sufficient evidence is unavailable, skip the candidate. Never describe odds as sure.
 - Candidate selections are ranked by estimated probability, with evidence support and odds as tie-breakers. The highest-probability qualified non-result market is selected for each fixture, then those fixture selections are grouped into disjoint slips until each reaches 50 combined odds. Emit every such generated bundle; there is no daily slip or odds ceiling. This avoids stacking multiple markets from one match or enumerating every mathematical subset.
 
 ## Implementation plan
@@ -48,7 +48,7 @@ These are configurable operating defaults, not claims about outcome probability:
 
 ## Local slip generator
 
-The CLI accepts a normalized JSON feed assembled from public web research. Include fixtures with confirmed or projected lineups, every available source-backed non-result market line and outcome, current public reference odds, and a separate assessment for each candidate outcome. It excludes match-result/winner markets such as 1X2, double chance, and draw-no-bet, but has no fixed whitelist for the remaining markets. It ranks candidates by source-backed probability, displays percentages, and keeps the highest-probability qualified market per fixture. Predicted lineups must be labeled with confidence; the generator skips those below 0.60. Fixture start times and evidence timestamps must include a timezone. Each assessment has five 0–100 evidence components matching `config/strategy.defaults.json`, an integrity-risk label, and source records with a dimension, URL, publication/retrieval times, trust level, and short summary. Every outcome used in a slip must include an estimated probability from 0 to 1, its method, source URL, and timezone-aware retrieval time; the generator skips missing or stale probabilities.
+The CLI accepts a normalized JSON feed assembled from public web research. Include fixtures with current-season squad-depth status, season label, confidence of at least 0.60, every available source-backed non-result market line and outcome, current public reference odds, and a separate assessment for each candidate outcome. It excludes match-result/winner markets such as 1X2, double chance, and draw-no-bet, but has no fixed whitelist for the remaining markets. It ranks candidates by source-backed probability, displays percentages, and keeps the highest-probability qualified market per fixture. Starting lineups are optional. Fixture start times and evidence timestamps must include a timezone. Each assessment has five 0–100 evidence components matching `config/strategy.defaults.json`, an integrity-risk label, and source records with a dimension, URL, publication/retrieval times, trust level, and short summary. Every outcome used in a slip must include an estimated probability from 0 to 1, its method, source URL, and timezone-aware retrieval time; the generator skips missing or stale probabilities.
 
 Install and generate:
 
