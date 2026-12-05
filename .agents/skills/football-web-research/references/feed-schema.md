@@ -104,7 +104,7 @@ The ChatGPT MCP tool accepts this object serialized as a JSON string. The local 
 }
 ```
 
-Required timestamps include a timezone. Odds must be public reference prices for the exact fixture and market. The five evidence scores are 0–100 support scores, not estimated win probabilities. The outcome's odds source URL and retrieval time must both be present or both omitted; candidates without verifiable odds cannot contribute to the 50.0 minimum.
+Required timestamps include a timezone. Odds must be public reference prices for the exact fixture and market. The five evidence scores are 0–100 support scores, not estimated win probabilities. Prefer a composite score of 70 or more. If no 70+ market candidate exists for a fixture, a 50–69 candidate may be used and must be labeled as a fallback. Scores below 50 are excluded. This fallback does not relax source, probability, price, timestamp, squad-depth, or integrity checks. The outcome's odds source URL and retrieval time must both be present or both omitted; candidates without verifiable odds cannot contribute to the 50.0 minimum combined odds.
 
 `squad_depth.status` must be `current_season`, with a competition-appropriate `season` label and a confidence from `0` to `1`. The research source must establish that the roster/depth data are for the competition's present season. Confidence must be at least `0.60`; it describes coverage and reliability of the squad-depth record, not the chance of a bet winning. Record current role/position coverage and rotation options in the rationale and supporting source summaries. Current injuries, suspensions, and player availability should be separately sourced as context. A predicted or confirmed starting XI is optional and does not replace squad-depth evidence.
 

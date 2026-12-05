@@ -9,17 +9,10 @@ from .models import BetSlip, Fixture, Market, Outcome, SlipLeg, SquadDepthStatus
 
 
 def evidence_json(evidence: Any, squad_depth_confidence: Decimal) -> dict[str, Any]:
+    support_score = evidence.support_score_for(squad_depth_confidence)
     return {
-        "support_score": str(evidence.support_score_for(squad_depth_confidence)),
-        "support_tier": (
-            "preferred"
-            if evidence.support_score_for(squad_depth_confidence)
-            >= PREFERRED_EVIDENCE_SCORE
-            else "fallback"
-            if evidence.support_score_for(squad_depth_confidence)
-            >= MINIMUM_EVIDENCE_SCORE
-            else "below_threshold"
-        ),
+        "support_score": str(support_score),
+        "support_tier": evidence.support_tier_for(squad_depth_confidence),
         "integrity_risk": evidence.integrity_risk.value,
         "components": {
             "squad_depth_and_role_fit": str(evidence.squad_depth_and_role_fit),
