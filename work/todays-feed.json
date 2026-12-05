@@ -139,25 +139,25 @@
       }]
     },
     {
-      "id": "2026-12-05-beasain-erandio",
-      "competition": "Tercera Division RFEF Group 4",
-      "home_team": "Beasain",
-      "away_team": "Erandio",
-      "starts_at": "2026-12-05T16:00:00+01:00",
+      "id": "2026-12-05-racing-santander-deportivo",
+      "competition": "La Liga",
+      "home_team": "Racing Santander",
+      "away_team": "RC Deportivo de A Coruna",
+      "starts_at": "2026-12-05T15:00:00+01:00",
       "markets": [{
-        "id": "match_result_1x2",
-        "name": "Full Time Result",
+        "id": "both_teams_to_score",
+        "name": "Both Teams to Score",
         "specifier": null,
         "outcomes": [{
-          "id": "home",
-          "name": "Beasain to Win",
-          "odds": "1.38",
-          "odds_source_url": "https://www.accuratetip.com/50-odds",
-          "odds_retrieved_at": "2026-12-05T01:22:00+01:00",
+          "id": "yes",
+          "name": "Yes",
+          "odds": "1.50",
+          "odds_source_url": "https://punts.co.za/match/racing-santander-vs-rc-deportivo-de-a-coruna-2026-12-05/",
+          "odds_retrieved_at": "2026-12-04T22:45:00+01:00",
           "estimated_probability": "0.65",
-          "probability_method": "Conservative public-model estimate; AccurateTip match page 65%, while its slip and two other models report 72%",
-          "probability_source_url": "https://www.accuratetip.com/match/1613738-beasain-vs-erandio",
-          "probability_retrieved_at": "2026-12-05T02:03:00Z"
+          "probability_method": "Punts goals model probability; expected goals 1.7-1.6",
+          "probability_source_url": "https://punts.co.za/match/racing-santander-vs-rc-deportivo-de-a-coruna-2026-12-05/",
+          "probability_retrieved_at": "2026-12-04T22:45:00+01:00"
         }]
       }]
     },
@@ -330,7 +330,7 @@
     {"event_id":"2026-12-05-brentford-manchester-city","market_id":"total_goals","specifier":"1.5","outcome_id":"over_1_5","rationale":"Three public models cluster near 82%. Punts rates the more demanding Over 2.5 at 62%, which is a counter-signal against expecting a high-scoring match."},
     {"event_id":"2026-12-05-bayer-leverkusen-gladbach","market_id":"match_result_1x2","outcome_id":"home","rationale":"Punts and a second model both rate the home win at 76%; public odds are around 1.33. The price is close to the estimated fair chance, so this is a probability-led selection rather than a clear value edge."},
     {"event_id":"2026-12-05-dover-leicester","market_id":"total_goals","specifier":"2.5","outcome_id":"over_2_5","rationale":"Punts and several public models put Over 2.5 around 71-75%; use 74%. AccurateTip prefers BTTS at 65%, a reminder that a one-sided Leicester win could still produce the total without both teams scoring."},
-    {"event_id":"2026-12-05-beasain-erandio","market_id":"match_result_1x2","outcome_id":"home","rationale":"This forecast is inconsistent: AccurateTip's slip says 72%, its match page says 65%, and two other models say 72%. Use 65% as the conservative estimate; skip if the price is no longer 1.38 or better."},
+    {"event_id":"2026-12-05-racing-santander-deportivo","market_id":"both_teams_to_score","outcome_id":"yes","rationale":"Punts rates BTTS at 65% with expected goals of 1.7-1.6; the public reference price is 1.50. It is a moderate-probability leg used after the higher-rated outcomes to cross the 50.0 threshold."},
     {"event_id":"2026-12-05-rb-leipzig-mainz","market_id":"total_goals","specifier":"2.5","outcome_id":"over_2_5","rationale":"Punts gives 72%; other models range about 74-78%. Use the lower 72%. AccurateTip's comparison slip instead takes Leipzig to win, but its own model rates Over 2.5 slightly higher."},
     {"event_id":"2026-12-05-celtic-st-johnstone","market_id":"total_goals","specifier":"2.5","outcome_id":"over_2_5","rationale":"Several current models are tightly grouped around 70-71%; use 70%. The odds source lists 1.25, which should be rechecked because this market contributes little to the combined price."},
     {"event_id":"2026-12-05-az-alkmaar-psv","market_id":"total_goals","specifier":"2.5","outcome_id":"over_2_5","rationale":"AccurateTip selects Over 2.5 at 70%; independent match analysis also expects an open game. One source reports the same market and price at 1.40."},
