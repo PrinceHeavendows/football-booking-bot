@@ -27,7 +27,7 @@ ChatGPT skill availability and MCP permissions depend on the account plan and wo
 ## Behavior and limits
 
 - Each `/start` is an on-demand request. It returns slips in the active ChatGPT conversation; it does not push unsolicited updates into an open chat.
-- ChatGPT must have web research available in the conversation to collect current fixtures, current-season squad-depth evidence, comments, statistics, and reference odds. Starting-lineup projections are optional context. The local MCP server only runs the deterministic strategy engine.
+- ChatGPT must have web research available in the conversation to collect current fixtures, source probabilities, and exact-market public reference odds. Compare other public tipsters where possible and include disagreement in the rationale. Squad-depth, lineup, comments, statistics, and narrative context are optional, not eligibility gates. The local MCP server only runs the deterministic strategy engine.
 - The generated slip uses public reference odds. Check the market and current price on SportyBet before manual entry.
 - A generated slip is not recorded as booked. After manual booking, use the CLI `record` command so later runs can exclude its exact match + market lines until kickoff.
 

@@ -10,63 +10,26 @@ The ChatGPT MCP tool accepts this object serialized as a JSON string. The local 
       "competition": "Competition name",
       "home_team": "Home team",
       "away_team": "Away team",
-      "starts_at": "2026-11-28T15:00:00+01:00",
-      "squad_depth": {
-        "status": "current_season",
-        "season": "2026-27",
-        "confidence": 0.85
-      },
+      "starts_at": "2026-12-05T15:00:00+01:00",
       "active": true,
       "markets": [
         {
-          "id": "goals_over_under",
-          "name": "Total goals over/under 1.5",
-          "specifier": "total=1.5",
+          "id": "total_goals",
+          "name": "Total Goals Over/Under",
+          "specifier": "2.5",
           "active": true,
           "outcomes": [
             {
-              "id": "over",
-              "name": "Over 1.5 goals",
+              "id": "over_2_5",
+              "name": "Over 2.5 Goals",
               "odds": "1.85",
               "active": true,
-              "odds_source_url": "https://example.com/odds",
-              "odds_retrieved_at": "2026-11-28T12:00:00+01:00",
+              "odds_source_url": "https://example.com/exact-match-market",
+              "odds_retrieved_at": "2026-12-05T12:00:00+01:00",
               "estimated_probability": "0.72",
-              "probability_method": "Poisson estimate from both teams' recent xG",
-              "probability_source_url": "https://example.com/model-or-statistics",
-              "probability_retrieved_at": "2026-11-28T12:00:00+01:00"
-            }
-          ]
-        },
-        {
-          "id": "goals_over_under",
-          "name": "Total goals over/under 2.5",
-          "specifier": "total=2.5",
-          "active": true,
-          "outcomes": [
-            {
-              "id": "over",
-              "name": "Over 2.5 goals",
-              "odds": "2.30",
-              "active": true,
-              "odds_source_url": "https://example.com/odds",
-              "odds_retrieved_at": "2026-11-28T12:00:00+01:00"
-            }
-          ]
-        },
-        {
-          "id": "both_teams_to_score",
-          "name": "Both teams to score",
-          "specifier": null,
-          "active": true,
-          "outcomes": [
-            {
-              "id": "yes",
-              "name": "Yes",
-              "odds": "1.90",
-              "active": true,
-              "odds_source_url": "https://example.com/odds",
-              "odds_retrieved_at": "2026-11-28T12:00:00+01:00"
+              "probability_method": "Public model probability; cross-checked against a second forecast",
+              "probability_source_url": "https://example.com/exact-match-forecast",
+              "probability_retrieved_at": "2026-12-05T12:00:00+01:00"
             }
           ]
         }
@@ -76,40 +39,17 @@ The ChatGPT MCP tool accepts this object serialized as a JSON string. The local 
   "assessments": [
     {
       "event_id": "source-stable-event-id",
-      "market_id": "goals_over_under",
-      "outcome_id": "over",
-      "specifier": "total=1.5",
-      "rationale": "Short evidence-based explanation.",
-      "evidence": {
-        "squad_depth_and_role_fit": 80,
-        "recent_performance": 75,
-        "coach_tactics_and_opponent_fit": 70,
-        "injuries_rest_and_context": 80,
-        "verified_comments": 60,
-        "integrity_risk": "clear",
-        "sources": [
-          {
-            "name": "Source name",
-            "url": "https://example.com/report",
-            "dimension": "squad_depth_and_role_fit",
-            "published_at": "2026-11-28T10:00:00+01:00",
-            "retrieved_at": "2026-11-28T12:00:00+01:00",
-            "trust_level": 4,
-            "summary": "What this source supports."
-          }
-        ]
-      }
+      "market_id": "total_goals",
+      "outcome_id": "over_2_5",
+      "specifier": "2.5",
+      "rationale": "Concise reason, including disagreement or a counter-signal."
     }
   ]
 }
 ```
 
-Required timestamps include a timezone. Odds must be public reference prices for the exact fixture and market. The five evidence scores are 0–100 support scores, not estimated win probabilities. Prefer a composite score of 70 or more. If no 70+ market candidate exists for a fixture, a 50–69 candidate may be used and must be labeled as a fallback. Scores below 50 are excluded. This fallback does not relax source, probability, price, timestamp, squad-depth, or integrity checks. The outcome's odds source URL and retrieval time must both be present or both omitted; candidates without verifiable odds cannot contribute to the 50.0 minimum combined odds.
+Fixture kickoff and retrieval timestamps must include a timezone. Use exact-match, exact-market decimal prices no older than 12 hours and source probabilities no older than 24 hours. `estimated_probability` is a decimal from 0 to 1; `0.72` is reported as `72.0%`. Include the source URL and named method for every probability. The price source can differ from the forecast source.
 
-`squad_depth.status` must be `current_season`, with a competition-appropriate `season` label and a confidence from `0` to `1`. The research source must establish that the roster/depth data are for the competition's present season. Confidence must be at least `0.60`; it describes coverage and reliability of the squad-depth record, not the chance of a bet winning. Record current role/position coverage and rotation options in the rationale and supporting source summaries. Current injuries, suspensions, and player availability should be separately sourced as context. A predicted or confirmed starting XI is optional and does not replace squad-depth evidence.
+`assessments` is optional when source-backed probabilities are present on outcomes. The parser automatically creates candidate assessments from those outcomes. Assessments add rationale and may include a legacy `evidence` object, but evidence scores and squad-depth data are not eligibility requirements. All active pre-match markets are allowed, including result markets. Market `specifier` distinguishes lines such as Over 1.5 and Over 2.5.
 
-`estimated_probability` is a decimal from `0` to `1` for that exact market outcome; for example, `0.72` is reported as `72.0%`. Every candidate outcome needs a probability method, source URL, and timezone-aware retrieval timestamp. Probabilities must come from a named public model or a clearly described calculation from cited data. Never infer them from the evidence scores. Probabilities older than 24 hours are skipped. The probability source can differ from the public odds source.
-
-There is no code-level whitelist for non-result markets: include every practical active market whose exact line, odds, probability, and evidence can be sourced. Match winner/result markets are excluded, including 1X2, double chance, draw-no-bet, and handicap result lines. A market's stable `id` can be shared across lines; use `specifier` to distinguish exact lines (for example, totals 1.5 and 2.5). Assessments must repeat the matching `market_id` and `specifier`. Deduplication uses the exact event + market + specifier, so one line cannot be repeated across slips while a distinct line remains eligible.
-
-After all filters, the generator selects the highest-probability qualified outcome per fixture, breaking ties by evidence support and then odds. Fixtures without current-season squad-depth data at the confidence threshold are skipped. It reports each selected probability as a percentage and ranks those fixture selections by probability when forming slips. It does not combine multiple markets from the same match in one generated batch.
+The generator chooses the highest-probability valid market for each fixture, sorts the fixture selections by probability, and adds them until the single slip reaches at least 50.0 combined decimal reference odds. It reports per-leg source estimates and an illustrative product of the estimates with an independence warning. If the source-backed feed cannot supply enough eligible prices to reach 50.0, the project must report the data limitation rather than fabricate a line.
