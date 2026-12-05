@@ -31,7 +31,7 @@ These are configurable operating defaults, not claims about outcome probability:
 - Player form: last 10 competitive appearances; assess current-season squad depth across relevant roles and reduce squad-depth support according to source confidence.
 - Coach/team form: last 10 competitive matches under the current coach; use the last 20 for tactical philosophy.
 - Public comments: last 30 days. Prefer official press conferences and named, reputable reporters; retain the source and publication time.
-- Qualification: composite evidence-support score of at least 70/100. This score measures the quality and fit of the evidence, not the chance that a bet wins.
+- Evidence support: prefer 70/100 or higher; allow 50–69/100 only when that fixture has no qualifying 70+ candidate. Scores below 50 remain excluded. This score measures evidence quality and fit, not the chance that a bet wins; the fallback does not relax the odds, freshness, probability, squad-depth, market, or integrity rules.
 - Evidence score weights: current-season squad depth and role fit 30%, recent player/team performance 25%, coach tactics and opponent fit 20%, injuries/rest/context 15%, verified recent comments 10%.
 - Integrity risk: unverified social posts are recorded as low-confidence warnings; credible reporting pauses the candidate for review; an official investigation or finding excludes the affected event until cleared.
 - If current-season squad depth, public reference odds, or sufficient evidence is unavailable, skip the candidate. Never describe odds as sure.

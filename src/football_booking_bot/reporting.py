@@ -4,12 +4,22 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
+from .evidence import PREFERRED_EVIDENCE_SCORE, MINIMUM_EVIDENCE_SCORE
 from .models import BetSlip, Fixture, Market, Outcome, SlipLeg, SquadDepthStatus
 
 
 def evidence_json(evidence: Any, squad_depth_confidence: Decimal) -> dict[str, Any]:
     return {
         "support_score": str(evidence.support_score_for(squad_depth_confidence)),
+        "support_tier": (
+            "preferred"
+            if evidence.support_score_for(squad_depth_confidence)
+            >= PREFERRED_EVIDENCE_SCORE
+            else "fallback"
+            if evidence.support_score_for(squad_depth_confidence)
+            >= MINIMUM_EVIDENCE_SCORE
+            else "below_threshold"
+        ),
         "integrity_risk": evidence.integrity_risk.value,
         "components": {
             "squad_depth_and_role_fit": str(evidence.squad_depth_and_role_fit),

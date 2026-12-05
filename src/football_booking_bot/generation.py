@@ -61,6 +61,8 @@ def generate_report(
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "region": "ng",
         "minimum_combined_decimal_odds": "50",
+        "preferred_evidence_support_score": "70",
+        "fallback_evidence_support_score": "50",
         "booking_mode": "manual_sportybet_entry",
         "slips": slips,
     }

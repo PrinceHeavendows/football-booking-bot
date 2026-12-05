@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Protocol, Sequence
 
-from .evidence import EvidenceProfile
+from .evidence import EvidenceProfile, PREFERRED_EVIDENCE_SCORE
 from .models import Fixture, SelectionRef, SquadDepthStatus, market_key
 from .slips import InvalidSelection, build_slip
 
@@ -48,7 +48,7 @@ class EvidenceDrivenStrategy:
         self, fixtures: Sequence[Fixture]
     ) -> Sequence[Sequence[SelectionRef]]:
         by_id = {fixture.id: fixture for fixture in fixtures}
-        eligible: list[tuple[Decimal, Decimal, Decimal, SelectionRef]] = []
+        eligible: list[tuple[int, Decimal, Decimal, Decimal, SelectionRef]] = []
 
         for assessment in self.analyzer.assess(fixtures):
             fixture = by_id.get(assessment.selection.event_id)
@@ -69,23 +69,27 @@ class EvidenceDrivenStrategy:
             probability = single.legs[0].outcome.estimated_probability
             if probability is None:
                 continue
+            support = assessment.evidence.support_score_for(
+                fixture.squad_depth_confidence
+            )
             eligible.append(
                 (
+                    int(support >= PREFERRED_EVIDENCE_SCORE),
                     probability,
-                    assessment.evidence.support_score_for(
-                        fixture.squad_depth_confidence
-                    ),
+                    support,
                     single.legs[0].outcome.odds,
                     assessment.selection,
                 )
             )
 
-        eligible.sort(key=lambda row: (row[0], row[1], row[2]), reverse=True)
+        eligible.sort(key=lambda row: (row[0], row[1], row[2], row[3]), reverse=True)
 
-        highest_by_fixture: list[tuple[Decimal, Decimal, Decimal, SelectionRef]] = []
+        highest_by_fixture: list[
+            tuple[int, Decimal, Decimal, Decimal, SelectionRef]
+        ] = []
         seen_fixtures: set[str] = set()
         for candidate in eligible:
-            fixture_id = candidate[3].event_id
+            fixture_id = candidate[4].event_id
             if fixture_id not in seen_fixtures:
                 highest_by_fixture.append(candidate)
                 seen_fixtures.add(fixture_id)
@@ -97,7 +101,7 @@ class EvidenceDrivenStrategy:
         used_markets: set[tuple[str, str, str]] = set()
         combined_odds = Decimal("1")
 
-        for _probability, _support_score, odds, selection in eligible:
+        for _preferred, _probability, _support_score, odds, selection in eligible:
             key = market_key(
                 selection.event_id, selection.market_id, selection.specifier
             )

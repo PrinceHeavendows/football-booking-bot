@@ -46,7 +46,9 @@
     "maximum_estimated_probability_age_hours": 24,
     "estimated_probability_required": true,
     "probability_scale": "decimal_0_to_1_reported_as_percent",
-    "minimum_evidence_support_score": 70,
+    "preferred_evidence_support_score": 70,
+    "minimum_evidence_support_score": 50,
+    "allow_fallback_only_when_no_preferred_candidate_for_fixture": true,
     "score_is_win_probability": false,
     "evidence_weights": {
       "squad_depth_and_role_fit": 0.30,

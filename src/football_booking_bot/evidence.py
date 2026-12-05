@@ -13,7 +13,8 @@ EVIDENCE_WEIGHTS = {
     "injuries_rest_and_context": Decimal("0.15"),
     "verified_comments": Decimal("0.10"),
 }
-MINIMUM_EVIDENCE_SCORE = Decimal("70")
+PREFERRED_EVIDENCE_SCORE = Decimal("70")
+MINIMUM_EVIDENCE_SCORE = Decimal("50")
 COMMENT_LOOKBACK_DAYS = 30
 
 
@@ -103,6 +104,15 @@ class EvidenceProfile:
         )
         return score.quantize(Decimal("0.1"))
 
+    def support_tier_for(self, squad_depth_confidence: Decimal) -> str:
+        """Label the preferred evidence band or the permitted fallback band."""
+        score = self.support_score_for(squad_depth_confidence)
+        if score >= PREFERRED_EVIDENCE_SCORE:
+            return "preferred"
+        if score >= MINIMUM_EVIDENCE_SCORE:
+            return "fallback"
+        return "below_threshold"
+
     @property
     def qualifies(self) -> bool:
         return self.qualifies_for(Decimal("1"))
@@ -114,7 +124,4 @@ class EvidenceProfile:
             IntegrityRisk.OFFICIAL_FINDING,
         }:
             return False
-        return (
-            self.support_score_for(squad_depth_confidence)
-            >= MINIMUM_EVIDENCE_SCORE
-        )
+        return self.support_tier_for(squad_depth_confidence) != "below_threshold"
