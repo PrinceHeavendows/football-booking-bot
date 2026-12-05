@@ -9,7 +9,6 @@ from .models import (
     Fixture,
     SelectionRef,
     SlipLeg,
-    is_match_result_market,
     market_key,
 )
 
@@ -18,7 +17,7 @@ class InvalidSelection(ValueError):
     """A strategy pick is no longer available in the current fixture data."""
 
 
-MAX_REFERENCE_ODDS_AGE = timedelta(hours=3)
+MAX_REFERENCE_ODDS_AGE = timedelta(hours=12)
 MAX_PROBABILITY_AGE = timedelta(hours=24)
 
 
@@ -43,6 +42,8 @@ def build_slip(
         fixture = fixtures_by_id.get(selection.event_id)
         if fixture is None or not fixture.active:
             raise InvalidSelection(f"Fixture is unavailable: {selection.event_id}")
+        if fixture.starts_at.tzinfo is None or fixture.starts_at <= datetime.now(timezone.utc):
+            raise InvalidSelection(f"Fixture has started or has no timezone: {selection.event_id}")
 
         market = next(
             (
@@ -55,11 +56,6 @@ def build_slip(
         )
         if market is None or not market.active:
             raise InvalidSelection(f"Market is unavailable: {selection.market_id}")
-        if is_match_result_market(market):
-            raise InvalidSelection(
-                f"Match result markets are excluded: {selection.market_id}"
-            )
-
         outcome = next(
             (item for item in market.outcomes if item.id == selection.outcome_id),
             None,
@@ -110,9 +106,6 @@ def format_for_sportybet(slip: BetSlip) -> str:
             [
                 f"{index}. {leg.fixture.competition}: {leg.fixture.home_team} v {leg.fixture.away_team}",
                 f"   Kickoff: {kickoff}",
-                "   Current-season squad depth: "
-                f"{leg.fixture.squad_depth_season or 'unavailable'} "
-                f"({leg.fixture.squad_depth_confidence:.0%} confidence)",
                 f"   Market: {leg.market.name}",
                 f"   Selection: {leg.outcome.name}",
                 f"   Estimated probability: {leg.outcome.estimated_probability:.1%}",

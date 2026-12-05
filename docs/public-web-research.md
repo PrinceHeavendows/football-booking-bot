@@ -1,25 +1,26 @@
 # Public web research workflow
 
-Use this workflow when generating slips from current public web sources in Codex. It does not require SportyBet odds or a SportyBet API. The research agent gathers sources and prepares `work/todays-feed.json`; the local CLI filters and formats the feed.
+Use this workflow when generating a slip from current public web sources. It does not require a SportyBet odds feed or account access. Research is done in the active Codex session; the local CLI validates and formats the supplied feed.
 
-## Research sequence
+## Selection approach
 
-1. Use the optional [public source adapters](source-integrations.md) to broaden discovery across OpenFootball and open-matchday's current set of about 75 competitions. These are candidates, not confirmed fixtures; verify event identity, competition, kickoff time, and timezone from official competition/club pages or reputable fixture services. Follow each source's attribution and usage terms.
-2. Find current-season squad registration and depth sources. Record the competition's season label, role/position coverage, rotation options, and current availability reports where published. Require confidence of at least 0.60 and confidence-weight squad-depth evidence. Omit missing, stale, or lower-confidence squad-depth records. A starting XI is optional context and is not an eligibility requirement.
-3. Review player competitive appearances over the last 10 appearances, coach results over the last 10 matches in the current spell, and tactical patterns over the last 20 matches. Note squad role fit, depth at key positions, injuries, suspensions, rotation, rest, and opponent style.
-4. Search official press conferences and recent public comments from the last 30 days. Prefer club/coach/player statements and named reputable reporters. Record publication time, retrieval time, source URL, trust level, and a concise summary.
-5. Record match-integrity reporting separately. Unverified posts are low-confidence warnings; credible reporting pauses the candidate for review; an official investigation or finding excludes the event until cleared.
-6. Search broadly across every practical source-supported pre-match market family except match-result/winner options: 1X2, home/draw/away, moneyline, double chance, draw-no-bet, and handicap-result lines are excluded. Consider each available non-result line, including goals and team totals, BTTS, halves, corners, cards, offsides, goalkeeper saves, player shots/goals/assists, exact score, time bands, and other verifiable markets. Do not assume every market exists for every fixture.
-7. Use public reference odds only when a source publishes prices for the exact fixture and market. Record the odds URL and retrieval time, and use prices retrieved within the last 3 hours. Do not invent missing or stale odds; the 50.0 combined-odds threshold cannot be evaluated without them.
-8. Add one source-backed `assessment` per candidate outcome. Include an estimated probability from 0–1 with a described model/calculation, source URL, and timezone-aware retrieval timestamp no older than 24 hours. Report probability as a percentage. The evidence score is source support, not win probability. Keep both source types visible.
-9. Save the feed, run the CLI, and return all generated distinct slips with citations and squad-depth season/status/confidence. The user checks market availability and the final price manually on SportyBet.
+1. Discover fixtures across available competitions and confirm each match, kickoff, timezone, and pre-match status from a current fixture source.
+2. Search all available source-supported pre-match market families, including 1X2 and other result markets, goals, BTTS, team totals, halves, corners, cards, and player props where exact lines can be verified.
+3. Compare public prediction sites on the same market. Prefer independent agreement, show disagreement, and use the lower estimate when models materially differ. Keep the method, source URL, and retrieval time with every probability.
+4. Use only exact-match, exact-market public reference prices no older than 12 hours. Use probabilities no older than 24 hours. These are freshness ceilings, not a substitute for confirming the outcome is still offered.
+5. For each fixture, keep the highest-probability source-backed candidate market. Do not require current-season squad-depth data, lineups, evidence scores, comments, or a fixed market whitelist.
+6. Rank those one-per-fixture selections by probability and add them until the combined reference price is at least 50.0 decimal. The generator prepares one daily slip. Continue through the available fixture set before concluding there is no qualifying ticket.
+7. Report each selection's percentage, probability source, public odds, strongest counter-signal/model disagreement, combined odds, and an illustrative joint probability. If the latter is a product of leg estimates, say that it assumes independence and is not calibrated.
+8. The user checks live markets and odds manually on SportyBet. The project does not connect to SportyBet, submit wagers, or guarantee outcomes.
 
-The project can also produce a local calibration benchmark from a public, settled 1X2 predictions dataset. It is useful for understanding calibration methods, not for predicting a different competition, market, or model. Read any available benchmark separately from this project's own pre-match forecast record. For current post-match process lessons, consult the anonymized [public lessons summary](strategy-lessons.md); the match-level source review remains private.
+The aim is a non-empty 50.0+ slip whenever the source data supports one. Do not output an empty slip merely because one former evidence or roster gate failed. Do not fabricate fixture data, probability, or price to force a ticket; if all source-backed candidates are unavailable or cannot reach the threshold, name the missing data and retain the available candidate report.
 
-## Feed fields
+## Feed and command
 
-`fixtures` contain event ID, competition, teams, timezone-aware kickoff, current-season squad-depth status/season/confidence, and available non-result markets with outcomes, public reference odds, and a probability for each assessed outcome. Use each market's `specifier` for line values such as total goals 1.5 or 2.5. `assessments` contain an event/market/line/outcome key and five 0–100 evidence components: squad depth/role fit, recent performance, coach tactics/opponent fit, context, and verified comments. Each evidence source has a dimension, URL, publication/retrieval timestamps, trust level from 1 to 5, and a short summary. Each probability has its own method, URL, and retrieval timestamp.
+`fixtures` contain an event ID, competition, teams, timezone-aware kickoff, and available markets. Every outcome used in a slip must carry decimal `odds`, `odds_source_url`, timezone-aware `odds_retrieved_at`, `estimated_probability` from 0 to 1, a `probability_method`, `probability_source_url`, and timezone-aware `probability_retrieved_at`. Add an `assessments` record for each candidate if you want a concise match-specific rationale. The parser can also derive candidate assessments from source-backed probabilities embedded directly in outcomes. Squad-depth fields remain accepted for old feeds but no longer gate selections.
 
-The generator compares eligible outcomes within each fixture, selects the highest probability, and breaks ties by evidence support and then odds. It orders those per-fixture selections by probability before building slips; it does not include multiple markets from one match in the same batch. Only outcomes that pass all freshness, integrity, current-season squad-depth, odds, and evidence checks are considered.
+```powershell
+python -m football_booking_bot.cli generate --input work/todays-feed.json --output outputs/slips.json
+```
 
-If a fact cannot be verified, leave it unavailable or score it zero. Do not turn rumors into facts or describe any outcome as certain.
+The public fixture adapters documented in [source integrations](source-integrations.md) widen discovery but do not provide market probabilities or exact odds. The settled 1X2 calibration dataset is historical and must not be treated as a forecast for today's markets.

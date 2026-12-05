@@ -40,10 +40,13 @@ def evidence_json(evidence: EvidenceProfile, squad_depth_confidence: Decimal) ->
 
 def report_slip(slip: BetSlip, slip_id: str, assessment_by_key: dict) -> dict[str, Any]:
     legs = []
+    naive_joint_probability = Decimal("1")
     for leg in slip.legs:
         key = (leg.fixture.id, leg.market.id, leg.outcome.id, leg.market.specifier)
         assessment = assessment_by_key.get(key)
         evidence = assessment.evidence if assessment else None
+        if leg.outcome.estimated_probability is not None:
+            naive_joint_probability *= leg.outcome.estimated_probability
         legs.append(
             {
                 "event_id": leg.fixture.id,
@@ -83,6 +86,9 @@ def report_slip(slip: BetSlip, slip_id: str, assessment_by_key: dict) -> dict[st
                     else None
                 ),
                 "reference_odds": str(leg.outcome.odds),
+                "reference_price_implied_probability_percent": str(
+                    (Decimal("1") / leg.outcome.odds * 100).quantize(Decimal("0.1"))
+                ),
                 "odds_source_url": leg.outcome.odds_source_url,
                 "odds_retrieved_at": (
                     leg.outcome.odds_retrieved_at.isoformat()
@@ -100,6 +106,9 @@ def report_slip(slip: BetSlip, slip_id: str, assessment_by_key: dict) -> dict[st
     return {
         "slip_id": slip_id,
         "combined_reference_odds": str(slip.combined_odds),
+        "naive_independent_hit_probability_percent": str(
+            (naive_joint_probability * 100).quantize(Decimal("0.001"))
+        ),
         "legs": legs,
     }
 

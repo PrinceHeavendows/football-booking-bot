@@ -98,36 +98,38 @@ def parse_feed(
             outcome_id=str(item["outcome_id"]),
             specifier=item.get("specifier"),
         )
-        evidence_item = item["evidence"]
-        sources = tuple(
-            EvidenceSource(
-                name=source["name"],
-                url=source["url"],
-                dimension=source["dimension"],
-                published_at=_datetime(source["published_at"]),
-                retrieved_at=_datetime(source["retrieved_at"]),
-                trust_level=int(source["trust_level"]),
-                summary=source["summary"],
+        evidence_item = item.get("evidence")
+        evidence = None
+        if evidence_item is not None:
+            sources = tuple(
+                EvidenceSource(
+                    name=source["name"],
+                    url=source["url"],
+                    dimension=source["dimension"],
+                    published_at=_datetime(source["published_at"]),
+                    retrieved_at=_datetime(source["retrieved_at"]),
+                    trust_level=int(source["trust_level"]),
+                    summary=source["summary"],
+                )
+                for source in evidence_item.get("sources", [])
             )
-            for source in evidence_item.get("sources", [])
-        )
-        evidence = EvidenceProfile(
-            squad_depth_and_role_fit=Decimal(
-                str(evidence_item["squad_depth_and_role_fit"])
-            ),
-            recent_performance=Decimal(str(evidence_item["recent_performance"])),
-            coach_tactics_and_opponent_fit=Decimal(
-                str(evidence_item["coach_tactics_and_opponent_fit"])
-            ),
-            injuries_rest_and_context=Decimal(
-                str(evidence_item["injuries_rest_and_context"])
-            ),
-            verified_comments=Decimal(str(evidence_item["verified_comments"])),
-            integrity_risk=IntegrityRisk(
-                evidence_item.get("integrity_risk", IntegrityRisk.CLEAR.value)
-            ),
-            sources=sources,
-        )
+            evidence = EvidenceProfile(
+                squad_depth_and_role_fit=Decimal(
+                    str(evidence_item["squad_depth_and_role_fit"])
+                ),
+                recent_performance=Decimal(str(evidence_item["recent_performance"])),
+                coach_tactics_and_opponent_fit=Decimal(
+                    str(evidence_item["coach_tactics_and_opponent_fit"])
+                ),
+                injuries_rest_and_context=Decimal(
+                    str(evidence_item["injuries_rest_and_context"])
+                ),
+                verified_comments=Decimal(str(evidence_item["verified_comments"])),
+                integrity_risk=IntegrityRisk(
+                    evidence_item.get("integrity_risk", IntegrityRisk.CLEAR.value)
+                ),
+                sources=sources,
+            )
         assessments.append(
             SelectionAssessment(
                 selection=selection,
@@ -136,4 +138,34 @@ def parse_feed(
             )
         )
 
+    # A research feed may carry complete market-level probabilities directly
+    # on outcomes and omit the old evidence assessment layer. Include those
+    # source-backed outcomes automatically so the generator does not silently
+    # produce an empty report just because the legacy assessments array is empty.
+    assessed_keys = {
+        (
+            item.selection.event_id,
+            item.selection.market_id,
+            item.selection.outcome_id,
+            item.selection.specifier,
+        )
+        for item in assessments
+    }
+    for fixture in fixtures:
+        for market in fixture.markets:
+            for outcome in market.outcomes:
+                key = (fixture.id, market.id, outcome.id, market.specifier)
+                if outcome.estimated_probability is None or key in assessed_keys:
+                    continue
+                assessments.append(
+                    SelectionAssessment(
+                        selection=SelectionRef(
+                            event_id=fixture.id,
+                            market_id=market.id,
+                            outcome_id=outcome.id,
+                            specifier=market.specifier,
+                        ),
+                        rationale="Source-backed market probability from the feed.",
+                    )
+                )
     return tuple(fixtures), tuple(assessments)

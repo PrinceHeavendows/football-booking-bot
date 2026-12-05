@@ -8,7 +8,7 @@ from .booking_history import BookingHistory
 from .models import BetSlip, Fixture
 from .pipeline import SlipPipeline
 from .reporting import report_slip
-from .strategy import EvidenceDrivenStrategy, SelectionAssessment
+from .strategy import ProbabilityFirstStrategy, SelectionAssessment
 
 
 class _FixtureProvider:
@@ -46,7 +46,7 @@ def generate_report(
     }
     pipeline = SlipPipeline(
         _FixtureProvider(fixtures),
-        EvidenceDrivenStrategy(_EvidenceAnalyzer(assessments)),
+        ProbabilityFirstStrategy(_EvidenceAnalyzer(assessments)),
         BookingHistory(history_path, read_only=history_read_only),
     )
     generated = pipeline.generate()
@@ -61,9 +61,12 @@ def generate_report(
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "region": "ng",
         "minimum_combined_decimal_odds": "50",
-        "preferred_evidence_support_score": "70",
-        "fallback_evidence_support_score": "50",
+        "strategy": "highest_source_probability_per_fixture_then_add_until_minimum_odds",
+        "maximum_reference_odds_age_hours": "12",
+        "maximum_probability_age_hours": "24",
+        "combined_probability_note": "Product of per-leg estimates assuming independence; illustrative and not calibrated.",
         "booking_mode": "manual_sportybet_entry",
+        "no_empty_output_reason": "The generator ranks every fresh, source-backed available market without squad-depth or market-family gates. It cannot invent a probability or price when the feed contains none.",
         "slips": slips,
     }
     return report, tuple(slip for slip, _ in generated)

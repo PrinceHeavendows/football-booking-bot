@@ -2,78 +2,35 @@
   "region": "ng",
   "scope": {
     "sport": "football",
-    "competitions": "all_available_from_data_source",
-    "market_selection": "all_active_public_source_supported_non_result_markets",
-    "common_market_examples": [
-      "goals_over_under",
-      "both_teams_to_score",
-      "team_total_goals",
-      "corners",
-      "cards",
-      "player_goals_shots_assists_when_supported",
-      "first_half_and_second_half_lines",
-      "offsides_and_saves_when_supported",
-      "exact_score_and_time_band_markets_when_supported"
-    ],
-    "excluded_market_families": [
-      "1x2_match_result",
-      "match_winner_or_moneyline",
-      "double_chance",
-      "draw_no_bet",
-      "handicap_result",
-      "half_time_full_time_result"
-    ],
+    "competitions": "all_available_from_current_sources",
+    "market_selection": "any_source_supported_pre_match_market",
+    "excluded_market_families": [],
     "comment_languages": ["en"]
-  },
-  "lookback": {
-    "player_competitive_appearances": 10,
-    "coach_competitive_matches_current_spell": 10,
-    "tactical_philosophy_matches": 20,
-    "public_comments_days": 30
-  },
-  "squad_depth": {
-    "required_status": "current_season",
-    "season_label_required": true,
-    "minimum_confidence": 0.6,
-    "assess_current_roster_and_role_coverage": true,
-    "include_current_availability_and_rotation_options": true,
-    "reduce_squad_depth_evidence_weight_by_confidence": true
   },
   "qualifying": {
     "minimum_combined_decimal_odds": 50,
     "maximum_combined_decimal_odds": null,
-    "maximum_reference_odds_age_minutes": 180,
+    "maximum_reference_odds_age_minutes": 720,
     "maximum_estimated_probability_age_hours": 24,
     "estimated_probability_required": true,
     "probability_scale": "decimal_0_to_1_reported_as_percent",
-    "preferred_evidence_support_score": 70,
-    "minimum_evidence_support_score": 50,
-    "allow_fallback_only_when_no_preferred_candidate_for_fixture": true,
-    "score_is_win_probability": false,
-    "evidence_weights": {
-      "squad_depth_and_role_fit": 0.30,
-      "recent_performance": 0.25,
-      "coach_tactics_and_opponent_fit": 0.20,
-      "injuries_rest_and_match_context": 0.15,
-      "verified_comments": 0.10
-    }
-  },
-  "integrity_risk": {
-    "unverified_social_posts": "record_low_confidence_warning",
-    "credible_reporting": "hold_for_review",
-    "official_investigation_or_finding": "exclude_until_cleared"
-  },
-  "deduplication": {
-    "key": ["event_id", "market_id", "specifier"],
-    "expires": "kickoff",
-    "require_user_confirmation_after_manual_booking": true,
-    "specifier_identifies_market_line": true
+    "evidence_score_required": false,
+    "squad_depth_required": false,
+    "fresh_source_odds_required": true,
+    "market_probability_must_be_source_backed": true
   },
   "slip_composition": {
-    "method": "select_highest_probability_qualified_non_result_market_per_fixture_then_rank_by_probability_desc_evidence_support_odds_and_pack_disjoint_slips",
-    "emit_every_generated_bundle_meeting_minimum_odds": true,
-    "maximum_slips": null,
-    "maximum_combined_odds": null
+    "method": "choose_highest_probability_source_backed_market_per_fixture_then_add_in_probability_order_until_minimum_odds",
+    "one_market_per_fixture": true,
+    "maximum_slips_per_run": 1,
+    "emit_when_minimum_reached": true,
+    "never_invent_prices_or_probabilities": true,
+    "report_naive_joint_probability_with_independence_warning": true
+  },
+  "comparison": {
+    "compare_same_fixture_and_market_with_other_public_tipsters": true,
+    "retain_forecast_source_and_timestamp": true,
+    "treat_disagreement_as_uncertainty_not_a_reason_to_silently_drop_every_fixture": true
   },
   "booking": {
     "method": "manual_sportybet_entry",
