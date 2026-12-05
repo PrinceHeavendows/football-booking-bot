@@ -3,6 +3,7 @@
 import argparse
 import json
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 from .booking_history import BookingHistory
@@ -29,7 +30,13 @@ def _generate(args: argparse.Namespace) -> int:
         )
         return 2
     fixtures, assessments = load_feed(args.input)
-    report, _ = generate_report(fixtures, assessments, args.history)
+    report, _ = generate_report(
+        fixtures,
+        assessments,
+        args.history,
+        minimum_combined_odds=Decimal(args.minimum_odds),
+        first_slip_number=args.slip_number,
+    )
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(
@@ -119,6 +126,17 @@ def main() -> int:
     generate.add_argument("--input", required=True, help="Normalized fixture/evidence JSON")
     generate.add_argument("--output", default="outputs/slips.json")
     generate.add_argument("--history", default="work/booked_markets.sqlite3")
+    generate.add_argument(
+        "--minimum-odds",
+        default="50",
+        help="Minimum combined decimal odds for this run (default: 50)",
+    )
+    generate.add_argument(
+        "--slip-number",
+        type=int,
+        default=1,
+        help="Starting slip number in the report (default: 1)",
+    )
     generate.set_defaults(handler=_generate)
 
     record = subparsers.add_parser(

@@ -1,6 +1,7 @@
 """Reusable strategy-to-report service shared by the CLI and local workflow."""
 
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,8 @@ def generate_report(
     history_path: str | Path,
     *,
     history_read_only: bool = False,
+    minimum_combined_odds: Decimal = Decimal("50"),
+    first_slip_number: int = 1,
 ) -> tuple[dict[str, Any], tuple[BetSlip, ...]]:
     """Run the deterministic strategy and return its report plus slip objects."""
     assessment_by_key = {
@@ -46,8 +49,11 @@ def generate_report(
     }
     pipeline = SlipPipeline(
         _FixtureProvider(fixtures),
-        ProbabilityFirstStrategy(_EvidenceAnalyzer(assessments)),
+        ProbabilityFirstStrategy(
+            _EvidenceAnalyzer(assessments), minimum_combined_odds
+        ),
         BookingHistory(history_path, read_only=history_read_only),
+        minimum_combined_odds,
     )
     generated = pipeline.generate()
     slips = [
@@ -55,12 +61,14 @@ def generate_report(
             **report_slip(slip, f"S{index:03d}", assessment_by_key),
             "manual_entry": manual_entry,
         }
-        for index, (slip, manual_entry) in enumerate(generated, start=1)
+        for index, (slip, manual_entry) in enumerate(
+            generated, start=first_slip_number
+        )
     ]
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "region": "ng",
-        "minimum_combined_decimal_odds": "50",
+        "minimum_combined_decimal_odds": str(minimum_combined_odds),
         "strategy": "highest_source_probability_per_fixture_then_add_until_minimum_odds",
         "maximum_reference_odds_age_hours": "12",
         "maximum_probability_age_hours": "24",

@@ -21,7 +21,7 @@ $GitDir = if ([IO.Path]::IsPathRooted($GitDirValue)) { $GitDirValue } else { Joi
 $LogPath = Join-Path $GitDir 'auto-sync.log'
 $AllowedRoots = @('.agents', '.github', 'chatgpt', 'config', 'docs', 'scripts', 'src', 'tests')
 $AllowedRootFiles = @('.gitignore', 'LICENSE', 'README.md', 'pyproject.toml')
-$AllowedGeneratedFiles = @('outputs/slips.json', 'work/todays-feed.json', 'work/todays-feed.template.json')
+$AllowedGeneratedFiles = @('outputs/slips.json', 'outputs/slips-2026-12-05-riskier.json', 'work/todays-feed.json', 'work/todays-feed.template.json', 'work/second-slip-feed.json')
 $AllowedExtensions = @('.md', '.json', '.py', '.ps1', '.toml', '.yaml', '.yml', '.zip', '.gitignore')
 $SecretPattern = '(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|AIza[A-Za-z0-9_-]{35}|\b\d{8,12}:[A-Za-z0-9_-]{30,}\b|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:api[_-]?key|access[_-]?token|client[_-]?secret)\s*[:=]\s*["'']?[A-Za-z0-9/_+=.-]{16,})'
 

@@ -18,10 +18,12 @@ class SlipPipeline:
         fixture_provider: FixtureProvider,
         strategy: Strategy,
         booking_history: BookingHistory,
+        minimum_combined_odds: Decimal = MINIMUM_COMBINED_ODDS,
     ) -> None:
         self.fixture_provider = fixture_provider
         self.strategy = strategy
         self.booking_history = booking_history
+        self.minimum_combined_odds = minimum_combined_odds
 
     def generate(self) -> tuple[tuple[BetSlip, str], ...]:
         now = datetime.now(timezone.utc)
@@ -51,7 +53,7 @@ class SlipPipeline:
 
         for selections in candidates:
             slip = build_slip(fixtures, selections)
-            if slip.combined_odds < MINIMUM_COMBINED_ODDS:
+            if slip.combined_odds < self.minimum_combined_odds:
                 continue
 
             market_keys = {
