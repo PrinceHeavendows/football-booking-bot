@@ -118,7 +118,7 @@ function Test-FileForSecret([string]$RelativePath) {
 
 function Get-DirtyApprovedPaths([string[]]$Paths) {
     if ($Paths.Count -eq 0) { return @() }
-    $status = Invoke-Git (@('status', '--porcelain=v1', '--untracked-files=all', '--') + $Paths)
+    $status = Invoke-Git (@('status', '--porcelain=v1', '--untracked-files=all', '--ignored=matching', '--') + $Paths)
     return @($status | Where-Object { [string]$_ -match '^\s*[ MADRCU?!]{1,2}\s' })
 }
 
