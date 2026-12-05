@@ -1,0 +1,342 @@
+{
+  "fixtures": [
+    {
+      "id": "2026-12-05-sc-freiburg-1899-hoffenheim",
+      "competition": "Bundesliga",
+      "home_team": "SC Freiburg",
+      "away_team": "1899 Hoffenheim",
+      "starts_at": "2026-12-05T15:30:00+01:00",
+      "markets": [{
+        "id": "double_chance",
+        "name": "Double Chance",
+        "specifier": null,
+        "outcomes": [{
+          "id": "1x",
+          "name": "SC Freiburg or Draw",
+          "odds": "1.25",
+          "odds_source_url": "https://www.tiporacle.com/match/1575242-sc-freiburg-vs-hoffenheim",
+          "odds_retrieved_at": "2026-12-05T02:03:00+01:00",
+          "estimated_probability": "0.84",
+          "probability_method": "Conservative public-model estimate; eSureBet 84%, TipOracle 85%",
+          "probability_source_url": "https://www.esurebet.com/match/1575242-sc-freiburg-vs-1899-hoffenheim",
+          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-chelsea-liverpool",
+      "competition": "Premier League",
+      "home_team": "Chelsea FC",
+      "away_team": "Liverpool FC",
+      "starts_at": "2026-12-05T13:30:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "1.5",
+        "outcomes": [{
+          "id": "over_1_5",
+          "name": "Over 1.5 Goals",
+          "odds": "1.14",
+          "odds_source_url": "https://www.accuratetip.com/match/1557500-chelsea-vs-liverpool",
+          "odds_retrieved_at": "2026-12-05T02:03:00+01:00",
+          "estimated_probability": "0.83",
+          "probability_method": "Conservative public-model estimate; AccurateTip and PunterScore both 83%",
+          "probability_source_url": "https://www.accuratetip.com/match/1557500-chelsea-vs-liverpool",
+          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-manchester-united-coventry",
+      "competition": "Premier League",
+      "home_team": "Manchester United",
+      "away_team": "Coventry City",
+      "starts_at": "2026-12-05T16:00:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "1.5",
+        "outcomes": [{
+          "id": "over_1_5",
+          "name": "Over 1.5 Goals",
+          "odds": "1.14",
+          "odds_source_url": "https://www.punterscore.com/match/1557503-manchester-united-vs-coventry",
+          "odds_retrieved_at": "2026-12-05T02:03:00+01:00",
+          "estimated_probability": "0.84",
+          "probability_method": "Conservative public-model estimate; PunterScore 84%, AccurateTip 87%",
+          "probability_source_url": "https://www.punterscore.com/match/1557503-manchester-united-vs-coventry",
+          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-brentford-manchester-city",
+      "competition": "Premier League",
+      "home_team": "Brentford FC",
+      "away_team": "Manchester City",
+      "starts_at": "2026-12-05T21:00:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "1.5",
+        "outcomes": [{
+          "id": "over_1_5",
+          "name": "Over 1.5 Goals",
+          "odds": "1.17",
+          "odds_source_url": "https://www.accuratetip.com/match/1557499-brentford-vs-manchester-city",
+          "odds_retrieved_at": "2026-12-05T02:03:00+01:00",
+          "estimated_probability": "0.82",
+          "probability_method": "Public-model consensus; AccurateTip, PunterScore, and TipCrown about 82%",
+          "probability_source_url": "https://www.accuratetip.com/match/1557499-brentford-vs-manchester-city",
+          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-bayer-leverkusen-gladbach",
+      "competition": "Bundesliga",
+      "home_team": "Bayer Leverkusen",
+      "away_team": "Borussia Monchengladbach",
+      "starts_at": "2026-12-05T15:30:00+01:00",
+      "markets": [{
+        "id": "match_result_1x2",
+        "name": "Full Time Result",
+        "specifier": null,
+        "outcomes": [{
+          "id": "home",
+          "name": "Bayer Leverkusen to Win",
+          "odds": "1.33",
+          "odds_source_url": "https://punts.co.za/match/bayer-leverkusen-vs-borussia-monchengladbach-2026-12-05/",
+          "odds_retrieved_at": "2026-12-04T22:45:00+01:00",
+          "estimated_probability": "0.76",
+          "probability_method": "Public-model consensus; Punts and Bet2Odds 76%",
+          "probability_source_url": "https://punts.co.za/match/bayer-leverkusen-vs-borussia-monchengladbach-2026-12-05/",
+          "probability_retrieved_at": "2026-12-04T22:45:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-dover-leicester",
+      "competition": "FA Cup",
+      "home_team": "Dover Athletic",
+      "away_team": "Leicester City",
+      "starts_at": "2026-12-05T18:15:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "2.5",
+        "outcomes": [{
+          "id": "over_2_5",
+          "name": "Over 2.5 Goals",
+          "odds": "1.34",
+          "odds_source_url": "https://punts.co.za/match/dover-athletic-fc-vs-leicester-city-2026-12-05/",
+          "odds_retrieved_at": "2026-12-04T22:45:00+01:00",
+          "estimated_probability": "0.74",
+          "probability_method": "Conservative public-model estimate; Punts, SokaArena, and Winning Arena range 71-75%",
+          "probability_source_url": "https://punts.co.za/match/dover-athletic-fc-vs-leicester-city-2026-12-05/",
+          "probability_retrieved_at": "2026-12-04T22:45:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-beasain-erandio",
+      "competition": "Tercera Division RFEF Group 4",
+      "home_team": "Beasain",
+      "away_team": "Erandio",
+      "starts_at": "2026-12-05T16:00:00+01:00",
+      "markets": [{
+        "id": "match_result_1x2",
+        "name": "Full Time Result",
+        "specifier": null,
+        "outcomes": [{
+          "id": "home",
+          "name": "Beasain to Win",
+          "odds": "1.38",
+          "odds_source_url": "https://www.accuratetip.com/50-odds",
+          "odds_retrieved_at": "2026-12-05T01:22:00+01:00",
+          "estimated_probability": "0.65",
+          "probability_method": "Conservative public-model estimate; AccurateTip match page 65%, while its slip and two other models report 72%",
+          "probability_source_url": "https://www.accuratetip.com/match/1613738-beasain-vs-erandio",
+          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-rb-leipzig-mainz",
+      "competition": "Bundesliga",
+      "home_team": "RB Leipzig",
+      "away_team": "FSV Mainz 05",
+      "starts_at": "2026-12-05T15:30:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "2.5",
+        "outcomes": [{
+          "id": "over_2_5",
+          "name": "Over 2.5 Goals",
+          "odds": "1.33",
+          "odds_source_url": "https://punts.co.za/match/rb-leipzig-vs-fsv-mainz-2026-12-05/",
+          "odds_retrieved_at": "2026-12-04T22:45:00+01:00",
+          "estimated_probability": "0.72",
+          "probability_method": "Conservative public-model estimate; Punts 72%, while other models estimate 74-78%",
+          "probability_source_url": "https://punts.co.za/match/rb-leipzig-vs-fsv-mainz-2026-12-05/",
+          "probability_retrieved_at": "2026-12-04T22:45:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-celtic-st-johnstone",
+      "competition": "Scottish Premiership",
+      "home_team": "Celtic",
+      "away_team": "St Johnstone",
+      "starts_at": "2026-12-05T16:00:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "2.5",
+        "outcomes": [{
+          "id": "over_2_5",
+          "name": "Over 2.5 Goals",
+          "odds": "1.25",
+          "odds_source_url": "https://www.accuratetip.com/match/1556725-celtic-vs-st-johnstone",
+          "odds_retrieved_at": "2026-12-05T01:22:00+01:00",
+          "estimated_probability": "0.70",
+          "probability_method": "Conservative public-model estimate; multiple current forecasts range 70-71%",
+          "probability_source_url": "https://www.accuratetip.com/match/1556725-celtic-vs-st-johnstone",
+          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-az-alkmaar-psv",
+      "competition": "Eredivisie",
+      "home_team": "AZ Alkmaar",
+      "away_team": "PSV Eindhoven",
+      "starts_at": "2026-12-05T20:00:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "2.5",
+        "outcomes": [{
+          "id": "over_2_5",
+          "name": "Over 2.5 Goals",
+          "odds": "1.40",
+          "odds_source_url": "https://www.accuratetip.com/50-odds",
+          "odds_retrieved_at": "2026-12-05T01:22:00+01:00",
+          "estimated_probability": "0.70",
+          "probability_method": "Public-model estimate reported by AccurateTip; Punts board is also 70% for the principal goal markets",
+          "probability_source_url": "https://www.accuratetip.com/50-odds",
+          "probability_retrieved_at": "2026-12-05T01:22:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-muranga-seal-shabana",
+      "competition": "FKF Premier League",
+      "home_team": "Murang'a SEAL",
+      "away_team": "Shabana FC",
+      "starts_at": "2026-12-05T13:00:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "1.5",
+        "outcomes": [{
+          "id": "over_1_5",
+          "name": "Over 1.5 Goals",
+          "odds": "1.44",
+          "odds_source_url": "https://www.accuratetip.com/50-odds",
+          "odds_retrieved_at": "2026-12-05T01:22:00+01:00",
+          "estimated_probability": "0.70",
+          "probability_method": "AccurateTip public model estimate",
+          "probability_source_url": "https://www.accuratetip.com/50-odds",
+          "probability_retrieved_at": "2026-12-05T01:22:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-libertas-pennarossa",
+      "competition": "Campionato Sammarinese",
+      "home_team": "Libertas",
+      "away_team": "Pennarossa",
+      "starts_at": "2026-12-05T15:00:00+01:00",
+      "markets": [{
+        "id": "both_teams_to_score",
+        "name": "Both Teams to Score",
+        "specifier": null,
+        "outcomes": [{
+          "id": "yes",
+          "name": "Yes",
+          "odds": "1.44",
+          "odds_source_url": "https://www.accuratetip.com/50-odds",
+          "odds_retrieved_at": "2026-12-05T01:22:00+01:00",
+          "estimated_probability": "0.70",
+          "probability_method": "AccurateTip public model estimate",
+          "probability_source_url": "https://www.accuratetip.com/50-odds",
+          "probability_retrieved_at": "2026-12-05T01:22:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-al-ahli-tripoli-far-rabat",
+      "competition": "CAF Confederation Cup",
+      "home_team": "Al Ahli Tripoli",
+      "away_team": "FAR Rabat",
+      "starts_at": "2026-12-05T20:00:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "1.5",
+        "outcomes": [{
+          "id": "over_1_5",
+          "name": "Over 1.5 Goals",
+          "odds": "1.45",
+          "odds_source_url": "https://www.accuratetip.com/50-odds",
+          "odds_retrieved_at": "2026-12-05T01:22:00+01:00",
+          "estimated_probability": "0.70",
+          "probability_method": "AccurateTip public model estimate",
+          "probability_source_url": "https://www.accuratetip.com/50-odds",
+          "probability_retrieved_at": "2026-12-05T01:22:00+01:00"
+        }]
+      }]
+    },
+    {
+      "id": "2026-12-05-wurzburger-kickers-viktoria-koln",
+      "competition": "3. Liga",
+      "home_team": "Wurzburger Kickers",
+      "away_team": "FC Viktoria Koln",
+      "starts_at": "2026-12-05T14:00:00+01:00",
+      "markets": [{
+        "id": "total_goals",
+        "name": "Total Goals Over/Under",
+        "specifier": "2.5",
+        "outcomes": [{
+          "id": "over_2_5",
+          "name": "Over 2.5 Goals",
+          "odds": "1.53",
+          "odds_source_url": "https://www.accuratetip.com/50-odds",
+          "odds_retrieved_at": "2026-12-05T01:22:00+01:00",
+          "estimated_probability": "0.68",
+          "probability_method": "AccurateTip public model estimate",
+          "probability_source_url": "https://www.accuratetip.com/50-odds",
+          "probability_retrieved_at": "2026-12-05T01:22:00+01:00"
+        }]
+      }]
+    }
+  ],
+  "assessments": [
+    {"event_id":"2026-12-05-sc-freiburg-1899-hoffenheim","market_id":"double_chance","outcome_id":"1x","rationale":"Double chance was the stronger-probability market: 84% conservative across sources (84-85%). The straight home-win estimate is lower."},
+    {"event_id":"2026-12-05-chelsea-liverpool","market_id":"total_goals","specifier":"1.5","outcome_id":"over_1_5","rationale":"Public estimates cluster around 83-84%; use 83%. A separate public prediction slip selected BTTS instead, but goal markets also predict at least two goals."},
+    {"event_id":"2026-12-05-manchester-united-coventry","market_id":"total_goals","specifier":"1.5","outcome_id":"over_1_5","rationale":"Over 1.5 has stronger model support (84-87%) than the more aggressive Over 2.5 call (about 65-67%). Use the conservative 84%."},
+    {"event_id":"2026-12-05-brentford-manchester-city","market_id":"total_goals","specifier":"1.5","outcome_id":"over_1_5","rationale":"Three public models cluster near 82%. Punts rates the more demanding Over 2.5 at 62%, which is a counter-signal against expecting a high-scoring match."},
+    {"event_id":"2026-12-05-bayer-leverkusen-gladbach","market_id":"match_result_1x2","outcome_id":"home","rationale":"Punts and a second model both rate the home win at 76%; public odds are around 1.33. The price is close to the estimated fair chance, so this is a probability-led selection rather than a clear value edge."},
+    {"event_id":"2026-12-05-dover-leicester","market_id":"total_goals","specifier":"2.5","outcome_id":"over_2_5","rationale":"Punts and several public models put Over 2.5 around 71-75%; use 74%. AccurateTip prefers BTTS at 65%, a reminder that a one-sided Leicester win could still produce the total without both teams scoring."},
+    {"event_id":"2026-12-05-beasain-erandio","market_id":"match_result_1x2","outcome_id":"home","rationale":"This forecast is inconsistent: AccurateTip's slip says 72%, its match page says 65%, and two other models say 72%. Use 65% as the conservative estimate; skip if the price is no longer 1.38 or better."},
+    {"event_id":"2026-12-05-rb-leipzig-mainz","market_id":"total_goals","specifier":"2.5","outcome_id":"over_2_5","rationale":"Punts gives 72%; other models range about 74-78%. Use the lower 72%. AccurateTip's comparison slip instead takes Leipzig to win, but its own model rates Over 2.5 slightly higher."},
+    {"event_id":"2026-12-05-celtic-st-johnstone","market_id":"total_goals","specifier":"2.5","outcome_id":"over_2_5","rationale":"Several current models are tightly grouped around 70-71%; use 70%. The odds source lists 1.25, which should be rechecked because this market contributes little to the combined price."},
+    {"event_id":"2026-12-05-az-alkmaar-psv","market_id":"total_goals","specifier":"2.5","outcome_id":"over_2_5","rationale":"AccurateTip selects Over 2.5 at 70%; independent match analysis also expects an open game. One source reports the same market and price at 1.40."},
+    {"event_id":"2026-12-05-muranga-seal-shabana","market_id":"total_goals","specifier":"1.5","outcome_id":"over_1_5","rationale":"AccurateTip rates Over 1.5 at 70% and reports about 2.8 expected total goals. No second independent model was located for this fixture."},
+    {"event_id":"2026-12-05-libertas-pennarossa","market_id":"both_teams_to_score","outcome_id":"yes","rationale":"AccurateTip rates BTTS at 70% and cites expected goals near 2.1-2.0. This is a single-source probability, so it carries greater model uncertainty."},
+    {"event_id":"2026-12-05-al-ahli-tripoli-far-rabat","market_id":"total_goals","specifier":"1.5","outcome_id":"over_1_5","rationale":"AccurateTip rates Over 1.5 at 70%, around 2.8 expected total goals. This is a single-source probability."},
+    {"event_id":"2026-12-05-wurzburger-kickers-viktoria-koln","market_id":"total_goals","specifier":"2.5","outcome_id":"over_2_5","rationale":"AccurateTip rates Over 2.5 at 68% and estimates around 3.8 total goals. This is a single-source probability and the lowest-probability added leg."}
+  ]
+}
