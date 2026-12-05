@@ -15,11 +15,11 @@
           "name": "SC Freiburg or Draw",
           "odds": "1.25",
           "odds_source_url": "https://www.tiporacle.com/match/1575242-sc-freiburg-vs-hoffenheim",
-          "odds_retrieved_at": "2026-12-05T02:03:00+01:00",
+          "odds_retrieved_at": "2026-12-05T02:03:00Z",
           "estimated_probability": "0.84",
           "probability_method": "Conservative public-model estimate; eSureBet 84%, TipOracle 85%",
           "probability_source_url": "https://www.esurebet.com/match/1575242-sc-freiburg-vs-1899-hoffenheim",
-          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+          "probability_retrieved_at": "2026-12-05T02:03:00Z"
         }]
       }]
     },
@@ -38,11 +38,11 @@
           "name": "Over 1.5 Goals",
           "odds": "1.14",
           "odds_source_url": "https://www.accuratetip.com/match/1557500-chelsea-vs-liverpool",
-          "odds_retrieved_at": "2026-12-05T02:03:00+01:00",
+          "odds_retrieved_at": "2026-12-05T02:03:00Z",
           "estimated_probability": "0.83",
           "probability_method": "Conservative public-model estimate; AccurateTip and PunterScore both 83%",
           "probability_source_url": "https://www.accuratetip.com/match/1557500-chelsea-vs-liverpool",
-          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+          "probability_retrieved_at": "2026-12-05T02:03:00Z"
         }]
       }]
     },
@@ -61,11 +61,11 @@
           "name": "Over 1.5 Goals",
           "odds": "1.14",
           "odds_source_url": "https://www.punterscore.com/match/1557503-manchester-united-vs-coventry",
-          "odds_retrieved_at": "2026-12-05T02:03:00+01:00",
+          "odds_retrieved_at": "2026-12-05T02:03:00Z",
           "estimated_probability": "0.84",
           "probability_method": "Conservative public-model estimate; PunterScore 84%, AccurateTip 87%",
           "probability_source_url": "https://www.punterscore.com/match/1557503-manchester-united-vs-coventry",
-          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+          "probability_retrieved_at": "2026-12-05T02:03:00Z"
         }]
       }]
     },
@@ -84,11 +84,11 @@
           "name": "Over 1.5 Goals",
           "odds": "1.17",
           "odds_source_url": "https://www.accuratetip.com/match/1557499-brentford-vs-manchester-city",
-          "odds_retrieved_at": "2026-12-05T02:03:00+01:00",
+          "odds_retrieved_at": "2026-12-05T02:03:00Z",
           "estimated_probability": "0.82",
           "probability_method": "Public-model consensus; AccurateTip, PunterScore, and TipCrown about 82%",
           "probability_source_url": "https://www.accuratetip.com/match/1557499-brentford-vs-manchester-city",
-          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+          "probability_retrieved_at": "2026-12-05T02:03:00Z"
         }]
       }]
     },
@@ -157,7 +157,7 @@
           "estimated_probability": "0.65",
           "probability_method": "Conservative public-model estimate; AccurateTip match page 65%, while its slip and two other models report 72%",
           "probability_source_url": "https://www.accuratetip.com/match/1613738-beasain-vs-erandio",
-          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+          "probability_retrieved_at": "2026-12-05T02:03:00Z"
         }]
       }]
     },
@@ -203,7 +203,7 @@
           "estimated_probability": "0.70",
           "probability_method": "Conservative public-model estimate; multiple current forecasts range 70-71%",
           "probability_source_url": "https://www.accuratetip.com/match/1556725-celtic-vs-st-johnstone",
-          "probability_retrieved_at": "2026-12-05T02:03:00+01:00"
+          "probability_retrieved_at": "2026-12-05T02:03:00Z"
         }]
       }]
     },
