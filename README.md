@@ -26,6 +26,12 @@ python -m pip install -e .
 python -m football_booking_bot.cli generate --input work/todays-feed.json --output outputs/slips.json
 ```
 
+For a more risk-tilted ticket, prepare a feed containing the higher-variance markets you want considered, then raise the combined-odds floor for that run. The normal default remains 50.0:
+
+```powershell
+python -m football_booking_bot.cli generate --input work/second-slip-feed.json --output outputs/slips-2026-12-05-riskier.json --minimum-odds 100 --slip-number 2
+```
+
 Each selected outcome must include decimal reference odds, odds source URL and timezone-aware retrieval time, an estimated probability from 0 to 1, its method/source URL, and timezone-aware retrieval time. A feed with probabilities on the outcomes can omit the legacy `assessments` list; the parser derives candidate assessments automatically. See [the web research workflow](docs/public-web-research.md) for the feed shape and current process.
 
 After you place a slip manually and receive a code, record it locally to avoid reusing its exact match/market lines before kickoff:
