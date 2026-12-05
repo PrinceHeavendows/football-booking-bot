@@ -1,7 +1,9 @@
 {
-  "generated_at": "2026-12-05T00:37:49.142271+00:00",
+  "generated_at": "2026-12-05T01:22:59.416653+00:00",
   "region": "ng",
   "minimum_combined_decimal_odds": "50",
+  "preferred_evidence_support_score": "70",
+  "fallback_evidence_support_score": "50",
   "booking_mode": "manual_sportybet_entry",
   "slips": []
 }
