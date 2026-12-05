@@ -54,11 +54,6 @@ def report_slip(slip: BetSlip, slip_id: str, assessment_by_key: dict) -> dict[st
                 "home_team": leg.fixture.home_team,
                 "away_team": leg.fixture.away_team,
                 "kickoff_at": leg.fixture.starts_at.isoformat(),
-                "squad_depth": {
-                    "status": leg.fixture.squad_depth_status.value,
-                    "season": leg.fixture.squad_depth_season,
-                    "confidence": str(leg.fixture.squad_depth_confidence),
-                },
                 "market_id": leg.market.id,
                 "market": leg.market.name,
                 "specifier": leg.market.specifier,

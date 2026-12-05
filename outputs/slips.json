@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T02:18:04.738553+00:00",
+  "generated_at": "2026-12-05T02:19:23.146316+00:00",
   "region": "ng",
   "minimum_combined_decimal_odds": "50",
   "strategy": "highest_source_probability_per_fixture_then_add_until_minimum_odds",
@@ -20,11 +20,6 @@
           "home_team": "SC Freiburg",
           "away_team": "1899 Hoffenheim",
           "kickoff_at": "2026-12-05T15:30:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "double_chance",
           "market": "Double Chance",
           "specifier": null,
@@ -48,11 +43,6 @@
           "home_team": "Manchester United",
           "away_team": "Coventry City",
           "kickoff_at": "2026-12-05T16:00:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "1.5",
@@ -76,11 +66,6 @@
           "home_team": "Chelsea FC",
           "away_team": "Liverpool FC",
           "kickoff_at": "2026-12-05T13:30:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "1.5",
@@ -104,11 +89,6 @@
           "home_team": "Brentford FC",
           "away_team": "Manchester City",
           "kickoff_at": "2026-12-05T21:00:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "1.5",
@@ -132,11 +112,6 @@
           "home_team": "Bayer Leverkusen",
           "away_team": "Borussia Monchengladbach",
           "kickoff_at": "2026-12-05T15:30:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "match_result_1x2",
           "market": "Full Time Result",
           "specifier": null,
@@ -160,11 +135,6 @@
           "home_team": "Dover Athletic",
           "away_team": "Leicester City",
           "kickoff_at": "2026-12-05T18:15:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "2.5",
@@ -188,11 +158,6 @@
           "home_team": "RB Leipzig",
           "away_team": "FSV Mainz 05",
           "kickoff_at": "2026-12-05T15:30:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "2.5",
@@ -216,11 +181,6 @@
           "home_team": "Al Ahli Tripoli",
           "away_team": "FAR Rabat",
           "kickoff_at": "2026-12-05T20:00:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "1.5",
@@ -244,11 +204,6 @@
           "home_team": "Murang'a SEAL",
           "away_team": "Shabana FC",
           "kickoff_at": "2026-12-05T13:00:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "1.5",
@@ -272,11 +227,6 @@
           "home_team": "Libertas",
           "away_team": "Pennarossa",
           "kickoff_at": "2026-12-05T15:00:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "both_teams_to_score",
           "market": "Both Teams to Score",
           "specifier": null,
@@ -300,11 +250,6 @@
           "home_team": "AZ Alkmaar",
           "away_team": "PSV Eindhoven",
           "kickoff_at": "2026-12-05T20:00:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "2.5",
@@ -328,11 +273,6 @@
           "home_team": "Celtic",
           "away_team": "St Johnstone",
           "kickoff_at": "2026-12-05T16:00:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "2.5",
@@ -356,11 +296,6 @@
           "home_team": "Wurzburger Kickers",
           "away_team": "FC Viktoria Koln",
           "kickoff_at": "2026-12-05T14:00:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "total_goals",
           "market": "Total Goals Over/Under",
           "specifier": "2.5",
@@ -384,11 +319,6 @@
           "home_team": "Beasain",
           "away_team": "Erandio",
           "kickoff_at": "2026-12-05T16:00:00+01:00",
-          "squad_depth": {
-            "status": "unavailable",
-            "season": null,
-            "confidence": "0"
-          },
           "market_id": "match_result_1x2",
           "market": "Full Time Result",
           "specifier": null,
