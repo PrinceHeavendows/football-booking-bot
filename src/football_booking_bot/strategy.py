@@ -29,10 +29,11 @@ class EvidenceDrivenStrategy:
 
     The analyzer is responsible for producing source-backed evidence scores and
     considering current-season squad depth, tactical, psychological,
-    statistical, and comment signals.
-    For each fixture, the highest-probability qualifying non-result market is
-    selected, with evidence support and odds as tie-breakers. Those selections
-    are then consumed in probability order to form slips. Each fixture can
+    statistical, and comment signals. Prefer candidates scoring at least 70;
+    use a 50–69 fallback only when that fixture has no 70+ candidate. For each
+    fixture, choose the highest-probability candidate within its eligible tier.
+    Those selections are then consumed in evidence-tier and probability order.
+    Each fixture can
     contribute only one market to a generated batch.
     """
 

@@ -4,11 +4,11 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from .evidence import PREFERRED_EVIDENCE_SCORE, MINIMUM_EVIDENCE_SCORE
+from .evidence import EvidenceProfile
 from .models import BetSlip, Fixture, Market, Outcome, SlipLeg, SquadDepthStatus
 
 
-def evidence_json(evidence: Any, squad_depth_confidence: Decimal) -> dict[str, Any]:
+def evidence_json(evidence: EvidenceProfile, squad_depth_confidence: Decimal) -> dict[str, Any]:
     support_score = evidence.support_score_for(squad_depth_confidence)
     return {
         "support_score": str(support_score),
